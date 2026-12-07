@@ -74,9 +74,11 @@ repos:
     repo: local
   - hooks:
       # mdformat owns deterministic Markdown layout; markdownlint checks structural rules it does not format.
+      # Generated API pages keep indented mkdocstrings options; mdformat collapses those into the identifier.
       - additional_dependencies:
           - mdformat-frontmatter==2.2.0
         args: [--wrap, "130"]
+        exclude: ^docs/api(/|\.md$)
         id: mdformat
     repo: https://github.com/hukkin/mdformat
     rev: 1.0.0
