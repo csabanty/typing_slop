@@ -1,0 +1,17 @@
+build:
+  jobs:
+    build:
+      html:
+        - uv run --no-sync zensical build --clean --strict
+    install:
+      - python -m pip install uv==0.13.13
+      # Keep each documentation version reproducible with its committed lockfile.
+      - uv sync --locked
+    post_build:
+      # Read the Docs publishes HTML from this directory instead of the local site directory.
+      - mkdir -p "$READTHEDOCS_OUTPUT/html"
+      - cp -a site/. "$READTHEDOCS_OUTPUT/html/"
+  os: ubuntu-24.04
+  tools:
+    python: '3.14'
+version: 2

@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# Log validation output to /tmp so agents only read it on failure, saving tokens.
+# Print status and log path, preserve the exit code, and keep command approvals working without shell redirection.
+# Example: bash .agents/run_validation.sh . uv run nox -s tests -- tests/test_example.py
+# Example: bash .agents/run_validation.sh . .venv/bin/pre-commit run --files README.md
+set -euo pipefail
+
+if [[ $# -lt 2 ]]; then
+    echo 'Usage: bash .agents/run_validation.sh <repo-relative-directory> <command> [args...]' >&2
+    exit 2
+fi
+
+repo_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)"
+cd -- "$repo_root/$1"
+shift
+
+# Resolve symlinks before checking that the working directory stays in this repository.
+work_dir="$(pwd -P)"
+case "$work_dir" in
+"$repo_root" | "$repo_root"/*) ;;
+*)
+    echo 'Validation working directory must be inside the repository.' >&2
+    exit 2
+    ;;
+esac
+
+log_path="$(mktemp /tmp/agent-validation.XXXXXX)"
+if "$@" >"$log_path" 2>&1; then
+    echo "PASS: $log_path"
+else
+    validation_status=$?
+    echo "FAIL (exit $validation_status): $log_path" >&2
+    exit "$validation_status"
+fi

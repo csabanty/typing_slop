@@ -1,0 +1,8 @@
+MD013:
+  line_length: 130
+
+# Headings like "... Auditing, etc." are fine; trailing punctuation is intentional here.
+MD026: false
+
+# This can false-positive on text that is not an ordered list, while mdformat covers true ordered-list issues.
+MD029: false
