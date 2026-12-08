@@ -43,7 +43,7 @@ classifiers = [
 ]
 
 # Dev-only deps stay out of published package metadata (PEP 735).
-# Keep these exact pins Python 3.10-compatible so uv lock works across the tested matrix.
+# Prefer pins that still install on Python 3.10 session envs unless a marker says otherwise.
 # Tooling pins live here explicitly so the lockfile stays deterministic.
 [dependency-groups]
 dev = [
@@ -53,9 +53,10 @@ dev = [
   "griffe-fieldz==0.5.0",
   "mkdocstrings-python==2.0.9", # 2.0.10+ requires Python>=3.11; 2.0.9 is the newest release that still supports 3.10.
   "mypy==2.4.0",
-  "nox==2026.10.20",
-  "pip-audit==2.10.1",
-  "pre-commit==4.6.2", # 4.7.0+ requires Python>=3.11; 4.6.2 is the newest release that still supports 3.10.
+  # Gate every filelock puller behind 3.11+
+  "nox==2026.10.20; python_version >= '3.11'",
+  "pip-audit==2.10.1; python_version >= '3.11'",
+  "pre-commit==4.6.2; python_version >= '3.11'",
   "pydistcheck==0.11.3",
   "pytest-cov==7.1.0",
   "pytest==9.1.1",
