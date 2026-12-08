@@ -36,23 +36,26 @@ from typing_slop_fixtures import (
     SupportedTypeCase,
 )
 
-_AnnotatedIntLike = Annotated[int, BeforeValidator(lambda v: int(v)), Field(ge=0)]
+_AnnotatedIntLike = Annotated[int, BeforeValidator(int), Field(ge=0)]
 _AnnotatedIntLikeNullable = Annotated[
-    None | _AnnotatedIntLike, BeforeValidator(lambda v: v)
+    None | _AnnotatedIntLike,  # noqa: RUF036 - intentionally testing None-first unions
+    BeforeValidator(lambda v: v),
 ]
 _AnnotatedDecimalLike = Annotated[
     Decimal, BeforeValidator(lambda v: Decimal(str(v))), Field(max_digits=18)
 ]
-_AnnotatedFloatLike = Annotated[float, BeforeValidator(lambda v: float(v))]
+_AnnotatedFloatLike = Annotated[float, BeforeValidator(float)]
 _AnnotatedDateLike = Annotated[date, BeforeValidator(lambda v: v)]
 _AnnotatedDateLikeNullable = Annotated[
-    None | _AnnotatedDateLike, BeforeValidator(lambda v: v)
+    None | _AnnotatedDateLike,  # noqa: RUF036 - intentionally testing None-first unions
+    BeforeValidator(lambda v: v),
 ]
 _AnnotatedDatetimeLike = Annotated[datetime, BeforeValidator(lambda v: v)]
 _AnnotatedDatetimeLikeNullable = Annotated[
-    None | _AnnotatedDatetimeLike, BeforeValidator(lambda v: v)
+    None | _AnnotatedDatetimeLike,  # noqa: RUF036 - intentionally testing None-first unions
+    BeforeValidator(lambda v: v),
 ]
-_AnnotatedStrLike = Annotated[str, BeforeValidator(lambda v: str(v))]
+_AnnotatedStrLike = Annotated[str, BeforeValidator(str)]
 
 
 class _HintNestedModel(BaseModel):
@@ -102,8 +105,8 @@ _CLASSIFICATION_CASES: tuple[tuple[Any, bool, bool, bool, bool], ...] = (
     (Annotated[Annotated[date | None, "inner"], "outer"], True, False, True, False),
     (Annotated[Annotated[int, "inner"], "outer"], False, True, False, False),
     (Annotated[Decimal, "x"], False, True, False, False),
-    (Annotated[None | _AnnotatedDateLike, "outer"], True, False, True, False),
-    (Annotated[None | _AnnotatedIntLike, "outer"], False, True, True, False),
+    (Annotated[None | _AnnotatedDateLike, "outer"], True, False, True, False),  # noqa: RUF036 - intentionally testing None-first unions
+    (Annotated[None | _AnnotatedIntLike, "outer"], False, True, True, False),  # noqa: RUF036 - intentionally testing None-first unions
     (Annotated[Optional[_AnnotatedDatetimeLike], "outer"], True, False, True, False),  # noqa: UP045 - Keep legacy Optional syntax alongside modern unions in tests.
     (Annotated[Optional[int], "x"], False, True, True, False),  # noqa: UP045 - Keep legacy Optional syntax alongside modern unions in tests.
     (Annotated[Union[_AnnotatedDatetimeLike, None], "outer"], True, False, True, False),  # noqa: UP007 - Keep legacy Union syntax alongside modern unions in tests.

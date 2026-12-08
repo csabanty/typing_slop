@@ -55,7 +55,6 @@ from pydantic import (
     constr,
 )
 from pydantic.dataclasses import dataclass as pydantic_dataclass
-from pydantic.version import VERSION as _PYDANTIC_VERSION
 
 # Added after pydantic 2.7 (lowest-deps floor); alias so collection still works there.
 AnyWebsocketUrl: Any
@@ -67,58 +66,52 @@ UUID7: Any
 UUID8: Any
 WebsocketUrl: Any
 try:
+    # `X as X` rebinds the Any stubs above when these optional pydantic types exist.
     from pydantic import (
-        UUID6 as UUID6,
+        UUID6 as UUID6,  # noqa: PLC0414 - intentional rebind after Any stub for optional pydantic types
     )
     from pydantic import (
-        UUID7 as UUID7,
+        UUID7 as UUID7,  # noqa: PLC0414 - intentional rebind after Any stub for optional pydantic types
     )
     from pydantic import (
-        UUID8 as UUID8,
+        UUID8 as UUID8,  # noqa: PLC0414 - intentional rebind after Any stub for optional pydantic types
     )
     from pydantic import (
-        AnyWebsocketUrl as AnyWebsocketUrl,
+        AnyWebsocketUrl as AnyWebsocketUrl,  # noqa: PLC0414 - intentional rebind after Any stub for optional pydantic types
     )
     from pydantic import (
-        FtpUrl as FtpUrl,
+        FtpUrl as FtpUrl,  # noqa: PLC0414 - intentional rebind after Any stub for optional pydantic types
     )
     from pydantic import (
-        SnowflakeDsn as SnowflakeDsn,
+        SnowflakeDsn as SnowflakeDsn,  # noqa: PLC0414 - intentional rebind after Any stub for optional pydantic types
     )
     from pydantic import (
-        SocketPath as SocketPath,
+        SocketPath as SocketPath,  # noqa: PLC0414 - intentional rebind after Any stub for optional pydantic types
     )
     from pydantic import (
-        WebsocketUrl as WebsocketUrl,
+        WebsocketUrl as WebsocketUrl,  # noqa: PLC0414 - intentional rebind after Any stub for optional pydantic types
     )
 except ImportError:
     UUID6 = UUID7 = UUID8 = UUID
     AnyWebsocketUrl = FtpUrl = SnowflakeDsn = WebsocketUrl = AnyUrl
     SocketPath = Path
 
-# complex is a first-class pydantic field type only since 2.9; allow arbitrary on older floors.
-_PYDANTIC_MAJOR_MINOR: Final[tuple[int, int]] = (
-    int(_PYDANTIC_VERSION.split(".", maxsplit=2)[0]),
-    int(_PYDANTIC_VERSION.split(".", maxsplit=2)[1]),
-)
-_COMPLEX_NEEDS_ARBITRARY_TYPES: Final[bool] = _PYDANTIC_MAJOR_MINOR < (2, 9)
-
 # Constrained aliases kept as module constants so model fields and registry rows share one object.
-_CONBYTES_VALUE: Final = conbytes(min_length=1)
-_CONDATE_VALUE: Final = condate()
-_CONDECIMAL_VALUE: Final = condecimal(gt=0)
-_CONFLOAT_VALUE: Final = confloat(gt=0)
-_CONFROZENSET_VALUE: Final = confrozenset(str, min_length=1)
-_CONINT_VALUE: Final = conint(gt=0)
-_CONLIST_VALUE: Final = conlist(str, min_length=1)
-_CONSET_VALUE: Final = conset(int, min_length=1)
-_CONSTR_VALUE: Final = constr(min_length=1)
+CONBYTES_VALUE: Final = conbytes(min_length=1)
+CONDATE_VALUE: Final = condate()
+CONDECIMAL_VALUE: Final = condecimal(gt=0)
+CONFLOAT_VALUE: Final = confloat(gt=0)
+CONFROZENSET_VALUE: Final = confrozenset(str, min_length=1)
+CONINT_VALUE: Final = conint(gt=0)
+CONLIST_VALUE: Final = conlist(str, min_length=1)
+CONSET_VALUE: Final = conset(int, min_length=1)
+CONSTR_VALUE: Final = constr(min_length=1)
 # Encoded* need an EncoderProtocol; Base64Encoder matches Base64Bytes/Base64Str.
-_ENCODED_BYTES_VALUE: Final = Annotated[bytes, EncodedBytes(encoder=Base64Encoder)]
-_ENCODED_STR_VALUE: Final = Annotated[str, EncodedStr(encoder=Base64Encoder)]
+ENCODED_BYTES_VALUE: Final = Annotated[bytes, EncodedBytes(encoder=Base64Encoder)]
+ENCODED_STR_VALUE: Final = Annotated[str, EncodedStr(encoder=Base64Encoder)]
 # ImportString[T] expands to Annotated[T, ImportString]; use Annotated so mypy and
 # identity-stable equality work (ImportString[Any] builds a fresh marker each call).
-_IMPORT_STRING_VALUE: Final = Annotated[Any, ImportString]
+IMPORT_STRING_VALUE: Final = Annotated[Any, ImportString]
 # NewType is an instance, not a class; keep one shared alias for registry + model field.
 # Variable name must match the NewType string for mypy.
 SupportedNewType = NewType("SupportedNewType", int)
@@ -137,7 +130,7 @@ class SupportedAliasedEnum(Enum):
     """Enum whose duplicate value is omitted during member iteration."""
 
     FIRST = "first"
-    ALIAS = "first"
+    ALIAS = "first"  # noqa: PIE796 - intentionally testing aliased enum members sharing a value
     SECOND = "second"
 
 

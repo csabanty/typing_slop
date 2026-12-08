@@ -13,7 +13,9 @@ from collections.abc import (
     Mapping,
     MutableSequence,
     Sequence,
-    Set,
+)
+from collections.abc import (
+    Set as AbstractSet,
 )
 from dataclasses import is_dataclass
 from datetime import date, datetime, time, timedelta
@@ -66,8 +68,8 @@ else:
     )
 
 try:
-    # Private API; present since pydantic 2.10. Older 2.7–2.9 builds omit it.
-    from pydantic.networks import _BaseMultiHostUrl as _BaseMultiHostUrl
+    # Private API; present since pydantic 2.10. Older 2.7-2.9 builds omit it.
+    from pydantic.networks import _BaseMultiHostUrl
 except (
     ImportError
 ):  # pragma: no cover - skip old-pydantic fallback; tested floor is >=2.12
@@ -1519,7 +1521,7 @@ def is_set_like_type(python_type: TypeForm[object]) -> bool:
 
     origin = get_origin(python_type)
     base_type = python_type if origin is None else origin
-    return _safe_issubclass(base_type, Set)
+    return _safe_issubclass(base_type, AbstractSet)
 
 
 def is_set_type(python_type: TypeForm[object]) -> bool:

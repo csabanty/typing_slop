@@ -69,10 +69,13 @@ def test_get_enum_member_type_values_invalid(bad_input: Any) -> None:
 @pytest.mark.parametrize(
     ("type_hint", "expected"),
     (
-        (Literal["a", "a", "b"], ("a", "b")),
+        (Literal["a", "a", "b"], ("a", "b")),  # noqa: PYI062 - intentionally testing duplicate Literal members
         (Literal["b", "a"], ("b", "a")),
         (Literal[()], ()),
-        (Literal[1, "two", None], (1, "two", None)),
+        (
+            Literal[1, "two", None],  # noqa: PYI061 - intentionally testing Literal[..., None]
+            (1, "two", None),
+        ),
         (Literal[1, 2], (1, 2)),
         (Literal[1], (1,)),
         (Literal[False, True], (False, True)),
