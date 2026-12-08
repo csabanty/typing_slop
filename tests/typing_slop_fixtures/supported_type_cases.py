@@ -1613,8 +1613,8 @@ SUPPORTED_TYPE_CASES: Final[tuple[SupportedTypeCase, ...]] = (
         field_name="union_literal_int",
         is_union=True,
         label="Union Literal Int",
-        python_type=Literal[1, 2] | int,
-        unwrapped_type=Literal[1, 2] | int,
+        python_type=Literal[1, 2] | int,  # noqa: PYI051 - intentionally testing Literal overlapping int
+        unwrapped_type=Literal[1, 2] | int,  # noqa: PYI051 - intentionally testing Literal overlapping int
         unwrapped_types=(Literal[1, 2], int),
     ),
     SupportedTypeCase(
@@ -2052,8 +2052,8 @@ SUPPORTED_DATACLASS_TYPE_CASES: Final[tuple[SupportedTypeCase, ...]] = (
         field_name="union_literal_int",
         is_union=True,
         label="Union Literal Int",
-        python_type=Literal[1, 2] | int,
-        unwrapped_type=Literal[1, 2] | int,
+        python_type=Literal[1, 2] | int,  # noqa: PYI051 - intentionally testing Literal overlapping int
+        unwrapped_type=Literal[1, 2] | int,  # noqa: PYI051 - intentionally testing Literal overlapping int
         unwrapped_types=(Literal[1, 2], int),
     ),
     SupportedTypeCase(

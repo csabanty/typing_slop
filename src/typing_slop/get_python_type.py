@@ -63,7 +63,7 @@ def get_collection_model_types(
     return get_model_types(unwrapped)
 
 
-def get_enum_value_type(enum_type: type[Enum]) -> type[int] | type[str]:
+def get_enum_value_type(enum_type: type[Enum]) -> type[int | str]:
     """Get the enum value type, e.g. an `IntEnum` with values `1` and `2` returns `int`.
 
     Callers must already know enum_type is an unwrapped Enum class.
@@ -295,7 +295,7 @@ def get_list_like_pydantic_model_type(
 
 def get_literal_value_type(
     literal_type_hint: TypeForm[object],
-) -> type[int] | type[str]:
+) -> type[int | str]:
     """Get the value type of a Literal hint, e.g. `Literal[1, 2]` becomes `int`.
 
     Callers must already know literal_type_hint is an unwrapped Literal annotation.

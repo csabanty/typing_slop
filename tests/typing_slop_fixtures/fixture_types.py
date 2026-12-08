@@ -66,29 +66,30 @@ UUID7: Any
 UUID8: Any
 WebsocketUrl: Any
 try:
+    # `X as X` rebinds the Any stubs above when these optional pydantic types exist.
     from pydantic import (
-        UUID6 as UUID6,
+        UUID6 as UUID6,  # noqa: PLC0414 - intentional rebind after Any stub for optional pydantic types
     )
     from pydantic import (
-        UUID7 as UUID7,
+        UUID7 as UUID7,  # noqa: PLC0414 - intentional rebind after Any stub for optional pydantic types
     )
     from pydantic import (
-        UUID8 as UUID8,
+        UUID8 as UUID8,  # noqa: PLC0414 - intentional rebind after Any stub for optional pydantic types
     )
     from pydantic import (
-        AnyWebsocketUrl as AnyWebsocketUrl,
+        AnyWebsocketUrl as AnyWebsocketUrl,  # noqa: PLC0414 - intentional rebind after Any stub for optional pydantic types
     )
     from pydantic import (
-        FtpUrl as FtpUrl,
+        FtpUrl as FtpUrl,  # noqa: PLC0414 - intentional rebind after Any stub for optional pydantic types
     )
     from pydantic import (
-        SnowflakeDsn as SnowflakeDsn,
+        SnowflakeDsn as SnowflakeDsn,  # noqa: PLC0414 - intentional rebind after Any stub for optional pydantic types
     )
     from pydantic import (
-        SocketPath as SocketPath,
+        SocketPath as SocketPath,  # noqa: PLC0414 - intentional rebind after Any stub for optional pydantic types
     )
     from pydantic import (
-        WebsocketUrl as WebsocketUrl,
+        WebsocketUrl as WebsocketUrl,  # noqa: PLC0414 - intentional rebind after Any stub for optional pydantic types
     )
 except ImportError:
     UUID6 = UUID7 = UUID8 = UUID
@@ -129,7 +130,7 @@ class SupportedAliasedEnum(Enum):
     """Enum whose duplicate value is omitted during member iteration."""
 
     FIRST = "first"
-    ALIAS = "first"
+    ALIAS = "first"  # noqa: PIE796 - intentionally testing aliased enum members sharing a value
     SECOND = "second"
 
 

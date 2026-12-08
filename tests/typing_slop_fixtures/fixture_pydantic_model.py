@@ -318,7 +318,7 @@ class SupportedTypesModel(BaseModel):
     union_enum_int: SupportedExampleIntEnum | int
     union_float_int: float | int
     union_list: list[int] | list[str]
-    union_literal_int: Literal[1, 2] | int
+    union_literal_int: Literal[1, 2] | int  # noqa: PYI051 - intentionally testing Literal overlapping int
     union_models: SupportedNestedModel | SupportedStdDataclass
     union_optional: int | str | None
     union_secret: SecretStr | str

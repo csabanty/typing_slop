@@ -17,7 +17,8 @@ _HOOK_PATH = (
     Path(__file__).resolve().parents[1] / ".agents" / "hooks" / "run_precommit.py"
 )
 _HOOK_SPEC = importlib.util.spec_from_file_location("run_precommit", _HOOK_PATH)
-assert _HOOK_SPEC is not None and _HOOK_SPEC.loader is not None
+assert _HOOK_SPEC is not None
+assert _HOOK_SPEC.loader is not None
 hook = importlib.util.module_from_spec(_HOOK_SPEC)
 _HOOK_SPEC.loader.exec_module(hook)
 
