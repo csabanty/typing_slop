@@ -36,14 +36,14 @@ from typing_slop_fixtures import (
     SupportedTypeCase,
 )
 
-_AnnotatedIntLike = Annotated[int, BeforeValidator(lambda v: int(v)), Field(ge=0)]
+_AnnotatedIntLike = Annotated[int, BeforeValidator(int), Field(ge=0)]
 _AnnotatedIntLikeNullable = Annotated[
     None | _AnnotatedIntLike, BeforeValidator(lambda v: v)
 ]
 _AnnotatedDecimalLike = Annotated[
     Decimal, BeforeValidator(lambda v: Decimal(str(v))), Field(max_digits=18)
 ]
-_AnnotatedFloatLike = Annotated[float, BeforeValidator(lambda v: float(v))]
+_AnnotatedFloatLike = Annotated[float, BeforeValidator(float)]
 _AnnotatedDateLike = Annotated[date, BeforeValidator(lambda v: v)]
 _AnnotatedDateLikeNullable = Annotated[
     None | _AnnotatedDateLike, BeforeValidator(lambda v: v)
@@ -52,7 +52,7 @@ _AnnotatedDatetimeLike = Annotated[datetime, BeforeValidator(lambda v: v)]
 _AnnotatedDatetimeLikeNullable = Annotated[
     None | _AnnotatedDatetimeLike, BeforeValidator(lambda v: v)
 ]
-_AnnotatedStrLike = Annotated[str, BeforeValidator(lambda v: str(v))]
+_AnnotatedStrLike = Annotated[str, BeforeValidator(str)]
 
 
 class _HintNestedModel(BaseModel):

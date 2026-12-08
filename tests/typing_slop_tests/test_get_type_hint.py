@@ -59,7 +59,7 @@ _AnnotatedDatetimeLike = Annotated[datetime, BeforeValidator(lambda v: v)]
 _AnnotatedDecimalLike = Annotated[
     Decimal, BeforeValidator(lambda v: Decimal(str(v))), Field(max_digits=18)
 ]
-_AnnotatedIntLike = Annotated[int, BeforeValidator(lambda v: int(v)), Field(ge=0)]
+_AnnotatedIntLike = Annotated[int, BeforeValidator(int), Field(ge=0)]
 _AnnotatedIntLikeNullable = Annotated[
     None | _AnnotatedIntLike, BeforeValidator(lambda v: v)
 ]
