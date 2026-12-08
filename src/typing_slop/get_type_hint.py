@@ -659,7 +659,7 @@ def _get_mapping_type_hint_args(
     return args
 
 
-def _resolve_self_type_hint(
+def _resolve_self_type_hint(  # noqa: PLR0911 - one return per typing construct keeps Self resolution readable
     type_hint: TypeForm[object], model_class: types.TypingSlopModel
 ) -> TypeForm[object]:
     """Bind Self to its containing class, e.g. list[Self] becomes list[Node].
@@ -681,7 +681,10 @@ def _resolve_self_type_hint(
         # Only the first argument is a type, e.g. Annotated[Self, "parent"] becomes Annotated[Node, "parent"].
         # Concatenate instead of star-unpacking inside the subscript so mypy accepts this on Python 3.10.
         resolved = _resolve_self_type_hint(args[0], model_class)
-        return cast(TypeForm[object], Annotated[(resolved,) + args[1:]])
+        return cast(
+            TypeForm[object],
+            Annotated[(resolved,) + args[1:]],  # noqa: RUF005 - concatenate for mypy on Python 3.10
+        )
 
     # Resolve nested arguments, e.g. list[Self] becomes list[Node] and dict[str, list[Self]] becomes dict[str, list[Node]].
     # Callable arguments arrive as a list, e.g. Callable[[Self], Self] has arguments ([Self], Self).

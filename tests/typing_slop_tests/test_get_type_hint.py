@@ -5,7 +5,16 @@ from __future__ import annotations
 import sys
 import typing
 from collections import Counter, deque
-from collections.abc import Callable, Iterable, Mapping, MutableSequence, Sequence, Set
+from collections.abc import (
+    Callable,
+    Iterable,
+    Mapping,
+    MutableSequence,
+    Sequence,
+)
+from collections.abc import (
+    Set as AbstractSet,
+)
 from dataclasses import fields as dataclass_fields
 from datetime import date, datetime
 from decimal import Decimal
@@ -53,15 +62,17 @@ from typing_slop_fixtures import (
 
 _AnnotatedDateLike = Annotated[date, BeforeValidator(lambda v: v)]
 _AnnotatedDateLikeNullable = Annotated[
-    None | _AnnotatedDateLike, BeforeValidator(lambda v: v)
+    None | _AnnotatedDateLike,  # noqa: RUF036 - intentionally testing None-first unions
+    BeforeValidator(lambda v: v),
 ]
 _AnnotatedDatetimeLike = Annotated[datetime, BeforeValidator(lambda v: v)]
 _AnnotatedDecimalLike = Annotated[
     Decimal, BeforeValidator(lambda v: Decimal(str(v))), Field(max_digits=18)
 ]
-_AnnotatedIntLike = Annotated[int, BeforeValidator(lambda v: int(v)), Field(ge=0)]
+_AnnotatedIntLike = Annotated[int, BeforeValidator(int), Field(ge=0)]
 _AnnotatedIntLikeNullable = Annotated[
-    None | _AnnotatedIntLike, BeforeValidator(lambda v: v)
+    None | _AnnotatedIntLike,  # noqa: RUF036 - intentionally testing None-first unions
+    BeforeValidator(lambda v: v),
 ]
 
 
@@ -504,7 +515,7 @@ def test_get_model_field_type_hints_typed_dict() -> None:
 @pytest.mark.parametrize(
     ("type_hint", "expected"),
     [
-        (Set[str], str),
+        (AbstractSet[str], str),
         (frozenset, Any),
         (frozenset[str], str),
         (set, Any),
@@ -647,7 +658,7 @@ def test_unwrap_type_hint_type_alias_pep695() -> None:
     """Native type statements retain constraints and mapping arguments through alias chains."""
     namespace: dict[str, Any] = {"Annotated": Annotated, "Field": Field}
     # Compile native syntax only on supported interpreters to retain the library's Python 3.10 tests.
-    exec(
+    exec(  # noqa: S102 - trusted inline fixture source for PEP 695 aliases
         "type UserId = Annotated[str, Field(min_length=1)]\n"
         "type ScoreMap = dict[str, float]\n"
         "type OptionalUserId = UserId | None\n",
@@ -736,7 +747,10 @@ def test_supported_types_model_fields_match_registry() -> None:
             id="double-annotated",
         ),
         pytest.param(
-            Annotated[None | Annotated[date, "inner"], "outer"],
+            Annotated[
+                None | Annotated[date, "inner"],  # noqa: RUF036 - intentionally testing None-first unions
+                "outer",
+            ],
             date,
             id="annotated-none-first-inner-annotated-date",
         ),
@@ -803,7 +817,11 @@ def test_supported_types_model_fields_match_registry() -> None:
         pytest.param(Any, Any, id="any"),
         pytest.param(Decimal, Decimal, id="decimal"),
         pytest.param(Literal["a", "b"], Literal["a", "b"], id="literal"),
-        pytest.param(Literal[None], Literal[None], id="literal-none-preserved"),
+        pytest.param(
+            Literal[None],  # noqa: PYI061 - intentionally testing Literal[None]
+            Literal[None],  # noqa: PYI061 - intentionally testing Literal[None]
+            id="literal-none-preserved",
+        ),
         pytest.param(Mapping[str, float], Mapping[str, float], id="mapping"),
         pytest.param(None, None, id="none"),
         pytest.param(
@@ -926,10 +944,13 @@ def test_unwrap_type_hint_type_alias_recursive() -> None:
     if sys.version_info >= (3, 12):
         namespace: dict[str, Any] = {}
         # Native type statements can form a direct cycle; typing.TypeAliasType is not dict-mutable on 3.15+.
-        exec("type RecursiveAlias = RecursiveAlias", namespace)
-        RecursiveAlias = namespace["RecursiveAlias"]
+        exec(  # noqa: S102 - trusted inline fixture source for recursive PEP 695 alias
+            "type RecursiveAlias = RecursiveAlias",
+            namespace,
+        )
+        RecursiveAlias = namespace["RecursiveAlias"]  # noqa: N806 - mirrors the type alias name under test
     else:
-        RecursiveAlias = TypeAliasType("RecursiveAlias", int)
+        RecursiveAlias = TypeAliasType("RecursiveAlias", int)  # noqa: N806 - mirrors the type alias name under test
         # typing_extensions.TypeAliasType rejects setattr; wire the cycle through the instance dict.
         RecursiveAlias.__dict__["__value__"] = RecursiveAlias
 
@@ -951,7 +972,10 @@ def test_unwrap_type_hint_type_alias_recursive() -> None:
         ),
         (Annotated[type(None), "none"] | int, (int,)),
         (Any, (Any,)),
-        (Literal[None, "a"], (Literal[None, "a"],)),
+        (
+            Literal[None, "a"],  # noqa: PYI061 - intentionally testing Literal[None, ...]
+            (Literal[None, "a"],),  # noqa: PYI061 - intentionally testing Literal[None, ...]
+        ),
         (None, (None,)),
         (SupportedNewType, (int,)),
         (SupportedNewType | int | str, (int, str)),

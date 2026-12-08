@@ -167,25 +167,62 @@ exclude = [
 ]
 
 [tool.ruff.lint]
-select = [
-  "E", # pycodestyle errors
-  "W", # pycodestyle warnings
-  "F", # pyflakes
-  "I", # isort
+extend-select = [
+  "A", # Shadowing Python built-ins
+  "ANN", # Missing type annotations
+  "ARG001", # unused-function-args
+  "ARG004", # Unused static method arguments
+  "ASYNC", # Async/await mistakes and unnecessary patterns
   "B", # flake8-bugbear
   "BLE", # flake8-blind-except; keep generic except Exception rare and explicit via noqa
   "C4", # flake8-comprehensions
-  "UP", # pyupgrade
-  "ARG001", # unused-function-args
-  "SIM", # flake8-simplify
-  "RUF100", # # unused-noqa
   "D", # pydocstyle
+  "DTZ", # Datetime and timezone mistakes
+  "E", # pycodestyle errors
+  "F", # pyflakes
+  "FA", # Modernize future annotations
+  "FBT", # Boolean positional arguments
+  "FLY", # Simplify string construction with f-strings
+  "FURB", # Modernize and simplify code
+  "G", # Logging formatting problems
+  "I", # isort
+  "ICN", # Import alias conventions
+  "ISC", # Implicit string concatenation mistakes
+  "LOG", # Logging best practices
+  "N", # Naming conventions
   "PERF", # more performant python patterns.
+  "PGH", # Blanket noqa and type-ignore comments
+  "PIE", # Unnecessary or redundant code
+  "PLC", # Pylint convention rules
+  "PLE", # Pylint programming errors
+  "PLR", # Pylint refactoring and complexity
+  "PLW", # Pylint warnings
+  "PT", # Pytest improvements
+  "PTH", # Prefer pathlib over os.path
+  "PYI", # Type annotation improvements
+  "RET", # Simplify returns and control flow
+  "RSE", # Simplify raise statements
+  "RUF", # Ruff-specific rules
+  "SIM", # flake8-simplify
+  # "SLF",    # Accessing private members externally
+  "SLOT", # Class __slots__ recommendations
+  "T10", # Leftover debugger calls
+  # "TC",   # Move type-only imports into TYPE_CHECKING
+  # TC is worth trying, but it doesn't work well with Pydantic
+  "TID", # Import hygiene
+  "TRY", # Exception handling improvements
+  "UP", # pyupgrade
+  "W", # pycodestyle warnings
+  "YTT", # Incorrect Python version checks
 ]
+
 ignore = [
-  "E501", # line too long. I prefer having long strings in places.
+  # ANN401 Dynamically typed expressions (typing.Any) are disallowed
+  "ANN401",
+  # D205: line too long. I prefer having long strings in places.
+  "E501",
   # D205: 1 blank line required between summary line and description
-  # Ruff sometimes warns on soft-wrapped long sentences. It also adds stray trailing lines blank lines when not needed.
+  # Ruff warns on soft-wrapped long sentences. It also adds stray trailing lines blank lines when not needed.
   "D205",
   # D413: missing-blank-line-after-last-section (D413)
   # seems to add random blank lines at the end of docstrings.
@@ -194,10 +231,33 @@ ignore = [
   # D400: First line should end with a period (not '?')
   "D400",
   # D415 First line should end with a period, question mark, or exclamation point
-  # sometimes : or other conventions are valid
+  # I like : or other conventions sometimes
   "D415",
   # D401 = D401: First line should be in imperative mood (perhaps 'Expect', not 'Expected')
   "D401",
+  # FBT001 Boolean-typed positional argument in function definition
+  # FBT003 Boolean positional value in function call
+  # this is a good general principle but triggers in some reasonable scenarios like pydantic field init, small helpers, etc
+  "FBT001",
+  "FBT003",
+  # N818 Exception name `*Exception` should be named with an Error suffix
+  "N818",
+  # PLR0913 Too many arguments in function definition (# > 5)
+  "PLR0913",
+  # PLR2004 Magic value used in comparison, consider replacing `2` with a constant variable
+  # constants are good but single-use constants can be too much (particularly in tests)
+  "PLR2004",
+  # PT007 = pytest-parametrize-values-wrong-type
+  # this converts immutable tuples in mark param to lists (even though immutability might not matter here)
+  "PT007",
+  # PT011 `pytest.raises(ValueError)` is too broad, set the `match` parameter or use a more specific exception
+  # generally avoid coupling tests to error messages. and avoid tons of one-off exception types
+  "PT011",
+  # TRY003 Avoid specifying long messages outside the exception class
+  # fine to have an ad-hoc message in an Exception call
+  "TRY003",
+  # TRY300 Consider moving this statement to an `else` block
+  "TRY300",
 ]
 
 [tool.ruff.lint.pydocstyle]

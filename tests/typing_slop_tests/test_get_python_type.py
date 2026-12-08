@@ -44,7 +44,7 @@ else:
     ),
 )
 def test_get_enum_value_type(
-    python_type: type[Enum], expected: type[int] | type[str]
+    python_type: type[Enum], expected: type[int | str]
 ) -> None:
     """Only nonempty enums containing exclusively non-bool integers use int."""
     assert get_python_type.get_enum_value_type(python_type) is expected
@@ -312,12 +312,12 @@ def test_get_list_like_pydantic_model_type_invalid(bad_input: Any) -> None:
         (Literal[1, True], str),
         (Literal[1], int),
         (Literal[False], str),
-        (Literal[None], str),
+        (Literal[None], str),  # noqa: PYI061 - intentionally testing Literal[None]
         (Literal[True], str),
     ),
 )
 def test_get_literal_value_type(
-    type_hint: TypeForm[object], expected: type[int] | type[str]
+    type_hint: TypeForm[object], expected: type[int | str]
 ) -> None:
     """Only nonempty literals containing exclusively non-bool integers use int."""
     assert get_python_type.get_literal_value_type(type_hint) is expected

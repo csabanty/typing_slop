@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import glob
 import json
 import os
 import shutil
@@ -103,7 +102,10 @@ def _warn_stale_python(session: nox.Session) -> None:
             silent=True,
         )
         if not isinstance(current, str):
-            raise TypeError(f"Expected python -c stdout as str, got {type(current)!r}")
+            # Keep the raise inline; an inner helper would only move this one-liner.
+            raise TypeError(  # noqa: TRY301
+                f"Expected python -c stdout as str, got {type(current)!r}"
+            )
 
         current = current.strip()
         minor = ".".join(current.split(".")[:2])
@@ -198,10 +200,10 @@ def build(session: nox.Session) -> None:
     session.run("check-sdist", "--inject-junk")
     _remove_dist_directory(session)
     session.run("python", "-m", "build")
-    distributions = glob.glob("dist/*")
+    distributions = [str(path) for path in Path("dist").glob("*")]
     if not distributions:
         session.error("No distributions were built")
-    wheels = glob.glob("dist/*.whl")
+    wheels = [str(path) for path in Path("dist").glob("*.whl")]
     if not wheels:
         session.error("No wheels were built")
     session.run("check-wheel-contents", *wheels)
@@ -213,7 +215,7 @@ def build(session: nox.Session) -> None:
 def smoke(session: nox.Session) -> None:
     """Install the built wheel and import every public package."""
     _warn_stale_python(session)
-    wheels = glob.glob("dist/*.whl")
+    wheels = [str(path) for path in Path("dist").glob("*.whl")]
     if len(wheels) != 1:
         session.error(f"Expected one wheel, found {wheels!r}")
     session.install(wheels[0])

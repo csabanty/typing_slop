@@ -103,17 +103,25 @@ def test_render_supported_types_documentation_expected_classifications() -> None
     ]
 
     assert rendered_rows == [
-        "<tr><td>Bool</td><td><code>bool_value</code></td><td><code>bool</code></td>"
-        "<td><code>bool</code></td><td>bool</td></tr>",
-        "<tr><td>Custom Class</td><td><code>custom_class</code></td>"
-        "<td><code>class</code></td><td><code>class</code></td>"
-        "<td>None</td></tr>",
-        "<tr><td>Optional Int</td><td><code>optional_int</code></td>"
-        "<td><code>typing.Optional[int]</code></td><td><code>int</code></td>"
-        "<td>int, numeric</td></tr>",
-        "<tr><td>Typed Dict</td><td><code>typed_dict</code></td>"
-        "<td><code>typing.TypedDict</code></td><td><code>typing.TypedDict</code></td>"
-        "<td>typed dict, typing slop model</td></tr>",
+        (
+            "<tr><td>Bool</td><td><code>bool_value</code></td><td><code>bool</code></td>"
+            "<td><code>bool</code></td><td>bool</td></tr>"
+        ),
+        (
+            "<tr><td>Custom Class</td><td><code>custom_class</code></td>"
+            "<td><code>class</code></td><td><code>class</code></td>"
+            "<td>None</td></tr>"
+        ),
+        (
+            "<tr><td>Optional Int</td><td><code>optional_int</code></td>"
+            "<td><code>typing.Optional[int]</code></td><td><code>int</code></td>"
+            "<td>int, numeric</td></tr>"
+        ),
+        (
+            "<tr><td>Typed Dict</td><td><code>typed_dict</code></td>"
+            "<td><code>typing.TypedDict</code></td><td><code>typing.TypedDict</code></td>"
+            "<td>typed dict, typing slop model</td></tr>"
+        ),
     ]
 
 
@@ -218,7 +226,9 @@ def test_write_supported_types_documentation_invalid_readme(
 
     with pytest.raises(
         ValueError,
-        match="Expected exactly one linked Supported Types count in the README.",
+        match=re.escape(
+            "Expected exactly one linked Supported Types count in the README."
+        ),
     ):
         write_supported_types_documentation(output_path, readme_path=readme_path)
 

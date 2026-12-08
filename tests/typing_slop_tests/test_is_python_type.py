@@ -12,7 +12,9 @@ from collections.abc import (
     Mapping,
     MutableSequence,
     Sequence,
-    Set,
+)
+from collections.abc import (
+    Set as AbstractSet,
 )
 from datetime import date, datetime
 from decimal import Decimal
@@ -263,8 +265,8 @@ def test_is_int_type_excludes_bool(
         (None, (False, False, False, False, False, False, False)),
         (Sequence, (True, True, True, False, True, False, False)),
         (Sequence[int], (True, True, True, False, True, False, False)),
-        (Set, (True, True, False, False, False, True, False)),
-        (Set[int], (True, True, False, False, False, True, False)),
+        (AbstractSet, (True, True, False, False, False, True, False)),
+        (AbstractSet[int], (True, True, False, False, False, True, False)),
         (_CustomDict, (True, True, False, True, False, False, False)),
         (_CustomFrozenset, (True, True, False, False, False, True, False)),
         (_CustomList, (True, True, False, False, True, False, False)),
