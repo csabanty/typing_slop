@@ -224,7 +224,8 @@ def smoke(session: nox.Session) -> None:
     )
 
 
-@nox.session()
+# pip-audit (and its transitive filelock) is gated to Python>=3.11 in the dev group.
+@nox.session(python=_PYTHON_NEWEST)
 def audit(session: nox.Session) -> None:
     """Scan installed dependencies for known vulnerabilities."""
     _install_project_with_dev(session)
