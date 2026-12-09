@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Log validation output to /tmp so agents only read it on failure, saving tokens.
+# Log validation output under .agents/.tmp so agents only read it on failure, saving tokens.
 # Print status and log path, preserve the exit code, and keep command approvals working without shell redirection.
 # Example: bash .agents/run_validation.sh . uv run nox -s tests -- tests/test_example.py
 # Example: bash .agents/run_validation.sh . .venv/bin/pre-commit run --files README.md
@@ -24,7 +24,10 @@ case "$work_dir" in
     ;;
 esac
 
-log_path="$(mktemp /tmp/agent-validation.XXXXXX)"
+# intentionally write within the workspace to avoid system read access
+log_dir="$repo_root/.agents/.tmp"
+mkdir -p "$log_dir"
+log_path="$(mktemp "$log_dir/agent-validation.XXXXXX")"
 if "$@" >"$log_path" 2>&1; then
     echo "PASS: $log_path"
 else

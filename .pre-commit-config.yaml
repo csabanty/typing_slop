@@ -79,7 +79,10 @@ repos:
       # It also pulls mdformat-front-matters; do not add mdformat-frontmatter (plugin conflict on front_matter).
       - additional_dependencies:
           - mdformat-mkdocs==6.0.2
-        args: [--wrap, "130"]
+        # --wrap-front-matter 0 avoids ruamel.yaml trailing-whitespace wrap bug that fights trailing-whitespace hook.
+        # wrap to try to auto-fix markdownlint's 130-character limit
+        # mdformat uses soft wrapping; target 120 to stay below.
+        args: [--wrap, "120", --wrap-front-matter, "0"]
         exclude: ^docs/api(/|\.md$)
         id: mdformat
     repo: https://github.com/hukkin/mdformat
