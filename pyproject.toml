@@ -71,7 +71,7 @@ dev = [
 
 [project.urls]
 Changelog = "https://github.com/csabanty/typing_slop/blob/main/CHANGELOG.md"
-Documentation = "https://github.com/csabanty/typing_slop#readme"
+Documentation = "https://typing-slop.readthedocs.io/en/stable/"
 Homepage = "https://github.com/csabanty/typing_slop"
 Issues = "https://github.com/csabanty/typing_slop/issues"
 Repository = "https://github.com/csabanty/typing_slop"
