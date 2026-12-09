@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "typing_slop"
-version = "1.0.0"
+version = "1.0.1"
 description = "Pydantic-centric Python typing utilities to extract, classify, and unwrap type hints."
 readme = "README.md"
 requires-python = ">=3.10"
