@@ -5,8 +5,8 @@
 <!-- Disable to use HTML. -->
 
 Thanks for your interest in the project. All contributions are welcome. Forking is permitted under the
-<a href="https://github.com/csabanty/typing_slop/blob/main/LICENSE">MIT License</a> and encouraged, as timely responses to
-requests cannot be guaranteed.
+<a href="https://github.com/csabanty/typing_slop/blob/main/LICENSE">MIT License</a> and encouraged, as timely responses
+to requests cannot be guaranteed.
 
 ## How to Report a Bug
 
@@ -14,15 +14,16 @@ requests cannot be guaranteed.
 
 ## How to Suggest Improvements
 
-- Open a new <a href="https://github.com/csabanty/typing_slop/issues/new?template=feature_request.yml">Feature Request</a> issue.
+- Open a new <a href="https://github.com/csabanty/typing_slop/issues/new?template=feature_request.yml">Feature
+    Request</a> issue.
 
 ## How to Contribute Code
 
 - Opening a bug report or issue is preferred but not required.
 - Development setup is documented in the [Development Doc](development.md). Make sure to install the pre-commit hooks.
 - Coding style and standards are documented in
-    <a href="https://github.com/csabanty/typing_slop/blob/main/AGENTS.md">AGENTS.md</a>. Automated checks are configured in
-    <a href="https://github.com/csabanty/typing_slop/blob/main/.pre-commit-config.yaml">.pre-commit-config.yaml</a>.
+    <a href="https://github.com/csabanty/typing_slop/blob/main/AGENTS.md">AGENTS.md</a>. Automated checks are configured
+    in <a href="https://github.com/csabanty/typing_slop/blob/main/.pre-commit-config.yaml">.pre-commit-config.yaml</a>.
 - Key points include:
     - Test extensively.
     - Be consistent.
@@ -30,7 +31,8 @@ requests cannot be guaranteed.
 - Before opening a pull request, ensure:
     - Tests are added or updated for changed behavior.
     - `uv run pre-commit run --all-files` and `uv run nox` complete successfully.
-    - Update [docs](index.md) and [CHANGELOG.md](https://github.com/csabanty/typing_slop/blob/main/CHANGELOG.md) when relevant.
+    - Update [docs](index.md) and [CHANGELOG.md](https://github.com/csabanty/typing_slop/blob/main/CHANGELOG.md) when
+        relevant.
 - Open a new <a href="https://github.com/csabanty/typing_slop/compare">Pull Request</a>.
 
 <!-- markdownlint-enable MD033 -->

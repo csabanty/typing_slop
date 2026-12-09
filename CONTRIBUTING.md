@@ -1,7 +1,7 @@
 # Contributing
 
-Thanks for your interest in the project. All contributions are welcome. Forking is permitted under the [MIT License](LICENSE) and
-encouraged, as timely responses to requests cannot be guaranteed.
+Thanks for your interest in the project. All contributions are welcome. Forking is permitted under the
+[MIT License](LICENSE) and encouraged, as timely responses to requests cannot be guaranteed.
 
 <!-- markdownlint-disable MD033 -->
 
@@ -13,7 +13,8 @@ encouraged, as timely responses to requests cannot be guaranteed.
 
 ## How to Suggest Improvements
 
-- Open a new <a href="https://github.com/csabanty/typing_slop/issues/new?template=feature_request.yml">Feature Request</a> issue.
+- Open a new <a href="https://github.com/csabanty/typing_slop/issues/new?template=feature_request.yml">Feature
+    Request</a> issue.
 
 ## How to Contribute Code
 

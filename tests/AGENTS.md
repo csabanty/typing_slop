@@ -16,14 +16,15 @@ These instructions supplement the repository-root `AGENTS.md`.
 ## Python Testing - How to Run
 
 - Use [run-tests-python](.agents/skills/run-tests-python/SKILL.md) for running tests.
-- Use [add-dependencies-python](.agents/skills/add-dependencies-python/SKILL.md) if any external dependencies are needed.
+- Use [add-dependencies-python](.agents/skills/add-dependencies-python/SKILL.md) if any external dependencies are
+    needed.
 
 ## Python Testing - Assertions
 
 - Emulate existing precise assertions and deterministic treatment of time and randomness.
 - Do not use pytest.approx. Precise, comprehensive assertions are better in all cases.
-- Do not import constants from source packages for test assertions unless it's a complicated object to construct. Instead,
-    duplicate the string or int inline. This helps catch potential regressions with real constants.
+- Do not import constants from source packages for test assertions unless it's a complicated object to construct.
+    Instead, duplicate the string or int inline. This helps catch potential regressions with real constants.
 
 ## Python Testing - Naming/File Structure
 
@@ -52,7 +53,8 @@ These instructions supplement the repository-root `AGENTS.md`.
 ## Python Testing - Pytest Fixtures
 
 - Generally avoid all pytest fixtures besides file/system fixtures like tmp_path, caplog, and capsys.
-- Similarly avoid custom pytest fixtures defined in `conftest.py`. Prefer fixtures that can be directly traced via import.
+- Similarly avoid custom pytest fixtures defined in `conftest.py`. Prefer fixtures that can be directly traced via
+    import.
 - Avoid pytest fixture "autouse". Explicit is better than implicit, even if means repeating the fixture as an arg.
 - Similarly avoid `setup_function` or `teardown_function`so a test is more traceable and readable.
 

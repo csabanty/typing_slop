@@ -2,8 +2,9 @@
 
 <!-- Generated from supported type cases. Regenerate instead of editing rows. -->
 
-These [supported cases](https://github.com/csabanty/typing_slop/blob/main/tests/typing_slop_fixtures/supported_type_cases.py) are
-covered by tests, with their expected classifications shown below.
+These
+[supported cases](https://github.com/csabanty/typing_slop/blob/main/tests/typing_slop_fixtures/supported_type_cases.py)
+are covered by tests, with their expected classifications shown below.
 
 <!-- markdownlint-disable MD033 -->
 
