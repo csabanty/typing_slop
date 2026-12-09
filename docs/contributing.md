@@ -21,17 +21,16 @@ requests cannot be guaranteed.
 - Opening a bug report or issue is preferred but not required.
 - Development setup is documented in the [Development Doc](development.md). Make sure to install the pre-commit hooks.
 - Coding style and standards are documented in
-  <a href="https://github.com/csabanty/typing_slop/blob/main/AGENTS.md">AGENTS.md</a>. Automated checks are configured in
-  <a href="https://github.com/csabanty/typing_slop/blob/main/.pre-commit-config.yaml">.pre-commit-config.yaml</a>.
+    <a href="https://github.com/csabanty/typing_slop/blob/main/AGENTS.md">AGENTS.md</a>. Automated checks are configured in
+    <a href="https://github.com/csabanty/typing_slop/blob/main/.pre-commit-config.yaml">.pre-commit-config.yaml</a>.
 - Key points include:
-  - Test extensively.
-  - Be consistent.
-  - Document thoroughly.
+    - Test extensively.
+    - Be consistent.
+    - Document thoroughly.
 - Before opening a pull request, ensure:
-  - Tests are added or updated for changed behavior.
-  - `uv run pre-commit run --all-files` and `uv run nox` complete successfully.
-  - [docs](index.md) and <a href="https://github.com/csabanty/typing_slop/blob/main/CHANGELOG.md">CHANGELOG.md</a> are updated, if
-    relevant.
+    - Tests are added or updated for changed behavior.
+    - `uv run pre-commit run --all-files` and `uv run nox` complete successfully.
+    - Update [docs](index.md) and [CHANGELOG.md](https://github.com/csabanty/typing_slop/blob/main/CHANGELOG.md) when relevant.
 - Open a new <a href="https://github.com/csabanty/typing_slop/compare">Pull Request</a>.
 
 <!-- markdownlint-enable MD033 -->

@@ -17,7 +17,7 @@
 <td>Quality</td>
 <td>
 <a href="https://github.com/csabanty/typing_slop/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/csabanty/typing_slop/actions/workflows/ci.yml/badge.svg"></a>
-<a href="https://github.com/csabanty/typing_slop/actions/workflows/ci.yml"><img alt="Coverage" src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fcsabanty/typing_slop%2Fcoverage%2Fcoverage.json&amp;query=%24.totals.percent_covered_display&amp;label=coverage&amp;suffix=%25&amp;color=3BE15E"></a>
+<a href="https://github.com/csabanty/typing_slop/actions/workflows/ci.yml"><img alt="Coverage" src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fcsabanty/typing_slop%2Fcoverage%2Fcoverage.json&amp;query=%24.totals.percent_covered_display&amp;label=Test+Coverage&amp;suffix=%25&amp;color=3BE15E"></a>
 </td>
 </tr>
 <tr>
@@ -38,7 +38,7 @@
 </table>
 <!-- markdownlint-enable MD033 -->
 
-Assorted excessively-tested, Pydantic-centric Python utilities to extract, classify, and unwrap type hints.
+Pydantic-centric Python utilities to extract, classify, and unwrap type hints.
 
 This provides utilities for tasks like:
 
@@ -54,6 +54,7 @@ This provides utilities for tasks like:
 
 - [Installation Requirements](#installation-requirements)
 - [Installation](#installation)
+- [Docs](#docs)
 - [Example Use Cases](#example-use-cases)
 - [Examples](#examples)
 - [Development](#development)
@@ -78,6 +79,10 @@ pip install typing_slop
 ```bash
 uv add typing_slop
 ```
+
+## Docs
+
+[https://typing-slop.readthedocs.io/en/latest/](https://typing-slop.readthedocs.io/en/latest/)
 
 ## Example Use Cases
 

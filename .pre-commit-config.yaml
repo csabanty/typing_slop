@@ -75,8 +75,10 @@ repos:
   - hooks:
       # mdformat owns deterministic Markdown layout; markdownlint checks structural rules it does not format.
       # Generated API pages keep indented mkdocstrings options; mdformat collapses those into the identifier.
+      # mdformat-mkdocs uses 4-space nested lists for Zensical/Python-Markdown (stock mdformat uses 2).
+      # It also pulls mdformat-front-matters; do not add mdformat-frontmatter (plugin conflict on front_matter).
       - additional_dependencies:
-          - mdformat-frontmatter==2.2.0
+          - mdformat-mkdocs==6.0.2
         args: [--wrap, "130"]
         exclude: ^docs/api(/|\.md$)
         id: mdformat

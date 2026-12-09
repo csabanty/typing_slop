@@ -23,7 +23,7 @@ These instructions supplement the repository-root `AGENTS.md`.
 - Emulate existing precise assertions and deterministic treatment of time and randomness.
 - Do not use pytest.approx. Precise, comprehensive assertions are better in all cases.
 - Do not import constants from source packages for test assertions unless it's a complicated object to construct. Instead,
-  duplicate the string or int inline. This helps catch potential regressions with real constants.
+    duplicate the string or int inline. This helps catch potential regressions with real constants.
 
 ## Python Testing - Naming/File Structure
 
