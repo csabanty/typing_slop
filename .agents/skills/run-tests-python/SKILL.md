@@ -18,7 +18,8 @@ description: Run targeted Nox tests across supported Python and dependency versi
 - Narrow further with `::test_<name>` or `-k <expression>` when useful. Avoid direct pytest runs that skip the
     compatibility matrix.
 
-- Do not read successful logs. On failure, inspect relevant excerpts from the reported `.agents/.tmp/` log.
+- Successful logs are deleted automatically. On failure, inspect relevant excerpts from the reported `.agents/.tmp/` log
+    and delete it once done.
 
 - For completion-hook changes, target `tests/test_run_precommit.py` with the same Nox sessions. .
 

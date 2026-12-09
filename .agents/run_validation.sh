@@ -27,9 +27,11 @@ esac
 # intentionally write within the workspace to avoid system read access
 log_dir="$repo_root/.agents/.tmp"
 mkdir -p "$log_dir"
-log_path="$(mktemp "$log_dir/agent-validation.XXXXXX")"
+timestamp="$(date +%y%m%d_%H%M%S)"
+log_path="$(mktemp "$log_dir/agentv_${timestamp}_XXXXXX")"
 if "$@" >"$log_path" 2>&1; then
-    echo "PASS: $log_path"
+    rm -f "$log_path"
+    echo "PASS"
 else
     validation_status=$?
     echo "FAIL (exit $validation_status): $log_path" >&2

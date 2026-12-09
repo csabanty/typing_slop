@@ -25,6 +25,7 @@
 
 - Do not write output or temporary commands to `/tmp` or anywhere else outside the workspace. Instead, read, write, and
     delete from `$REPO_ROOT/.agents/.tmp/` to keep activity limited to the workspace.
+- Delete any temporary files or failed validation logs in `$PROJECT_ROOT/.agents/.tmp/` once you are done with them.
 
 ## Validating Your Work: Test Coverage
 
