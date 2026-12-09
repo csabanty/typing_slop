@@ -1,4 +1,4 @@
-# Scoped approvals for validation with output logged internally under /tmp.
+# Scoped approvals for validation with output logged internally under .agents/.tmp.
 # Restart the agent in a trusted project to load these rules.
 # Never allow the runner without a specific validation command prefix.
 

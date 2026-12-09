@@ -37,6 +37,7 @@ def _invoke_validation(
 
 
 def _read_validation_log(
+    repository: Path,
     completed: subprocess.CompletedProcess[str],
 ) -> tuple[Path, str, int]:
     """Check the exact status output and remove its private log after reading it."""
@@ -44,8 +45,13 @@ def _read_validation_log(
         "PASS" if completed.returncode == 0 else f"FAIL (exit {completed.returncode})"
     )
     output = completed.stdout if completed.returncode == 0 else completed.stderr
+    expected_dir = (repository / ".agents" / ".tmp").resolve()
     matched = re.fullmatch(
-        re.escape(status) + r": (/tmp/agent-validation\.[A-Za-z0-9]+)\n", output
+        re.escape(status)
+        + r": ("
+        + re.escape(str(expected_dir))
+        + r"/agent-validation\.[A-Za-z0-9]+)\n",
+        output,
     )
     assert matched is not None
     assert (completed.stderr if completed.returncode == 0 else completed.stdout) == ""
@@ -70,7 +76,7 @@ def test_run_validation_status_and_output(tmp_path: Path, exit_status: int) -> N
     )
 
     assert completed.returncode == exit_status
-    _, contents, mode = _read_validation_log(completed)
+    _, contents, mode = _read_validation_log(repository, completed)
     assert contents == "standard output\nstandard error\n"
     assert mode == 0o600
 
@@ -95,7 +101,7 @@ def test_run_validation_literal_arguments_and_directory(tmp_path: Path) -> None:
     )
 
     assert completed.returncode == 0
-    _, contents, _ = _read_validation_log(completed)
+    _, contents, _ = _read_validation_log(repository, completed)
     assert contents == str(
         (repository / "working directory").resolve()
     ) + "\n" + "".join(f"<{argument}>\n" for argument in arguments)
@@ -108,8 +114,8 @@ def test_run_validation_unique_logs(tmp_path: Path) -> None:
     first = _invoke_validation(repository, ".", "bash", "-c", ":")
     second = _invoke_validation(repository, ".", "bash", "-c", ":")
 
-    first_path, first_contents, first_mode = _read_validation_log(first)
-    second_path, second_contents, second_mode = _read_validation_log(second)
+    first_path, first_contents, first_mode = _read_validation_log(repository, first)
+    second_path, second_contents, second_mode = _read_validation_log(repository, second)
     assert first.returncode == second.returncode == 0
     assert first_path != second_path
     assert (first_contents, second_contents, first_mode, second_mode) == (
@@ -185,7 +191,7 @@ def test_run_validation_missing_executable(tmp_path: Path) -> None:
     completed = _invoke_validation(repository, ".", missing_command)
 
     assert completed.returncode == 127
-    _, contents, mode = _read_validation_log(completed)
+    _, contents, mode = _read_validation_log(repository, completed)
     diagnostic = re.sub(r": line \d+: ", ": ", contents)
     assert (
         diagnostic

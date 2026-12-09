@@ -52,3 +52,4 @@ site/
 
 # Local configuration
 .env
+.agents/.tmp/

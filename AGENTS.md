@@ -21,6 +21,11 @@
 - Use [add-dependencies-python](.agents/skills/add-dependencies-python/SKILL.md) if any external dependencies are
     needed.
 
+## Validating Your Work
+
+- Do not write output or temporary commands to `/tmp` or anywhere else outside the workspace. Instead, read, write, and
+    delete from `$REPO_ROOT/.agents/.tmp/` to keep activity limited to the workspace.
+
 ## Validating Your Work: Test Coverage
 
 - Testing is extremely important. Prefer excessive test coverage.

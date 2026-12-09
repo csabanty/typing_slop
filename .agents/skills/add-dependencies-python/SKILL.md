@@ -28,6 +28,7 @@ Delegate dependency changes and validation to a subagent when available.
 1. Use [run-tests-python](../run-tests-python/SKILL.md) for affected tests, including the lowest and highest dependency
     sessions. Check the supported Python matrix when dependency Python requirements change.
 1. Run `bash .agents/run_validation.sh . .venv/bin/pre-commit run --files pyproject.toml uv.lock` and include any other
-    changed files. Do not read successful logs; inspect relevant excerpts from the reported `/tmp` log on failure.
+    changed files. Do not read successful logs; inspect relevant excerpts from the reported `.agents/.tmp/` log on
+    failure.
 1. Document user-visible compatibility changes following existing changelog entries. Report changed ranges, validation,
     and blockers.
