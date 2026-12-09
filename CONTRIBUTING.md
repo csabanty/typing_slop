@@ -20,15 +20,15 @@ encouraged, as timely responses to requests cannot be guaranteed.
 - Opening a bug report or issue is preferred but not required.
 - Development setup is documented in the [README](README.md#development). Make sure to install the pre-commit hooks.
 - Coding style and standards are documented in [AGENTS.md](AGENTS.md). Automated checks are configured in
-  [.pre-commit-config.yaml](.pre-commit-config.yaml).
+    [.pre-commit-config.yaml](.pre-commit-config.yaml).
 - Key points include:
-  - Test extensively.
-  - Be consistent.
-  - Document thoroughly.
+    - Test extensively.
+    - Be consistent.
+    - Document thoroughly.
 - Before opening a pull request, ensure:
-  - Tests are added or updated for changed behavior.
-  - `uv run pre-commit run --all-files` and `uv run nox` complete successfully.
-  - [docs](docs/) and [CHANGELOG.md](CHANGELOG.md) are updated, if relevant.
+    - Tests are added or updated for changed behavior.
+    - `uv run pre-commit run --all-files` and `uv run nox` complete successfully.
+    - [docs](docs/) and [CHANGELOG.md](CHANGELOG.md) are updated, if relevant.
 - Open a new <a href="https://github.com/csabanty/typing_slop/compare">Pull Request</a>.
 
 <!-- markdownlint-enable MD033 -->

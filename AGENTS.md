@@ -6,7 +6,7 @@
 - Be consistent. Consistency is important. Use nearby source and tests as the reference for conventions.
 - Prefer explicit code rather than implicit code.
 - Please do not randomly delete or overwrite comments/files unrelated to your prompt. Inline comments provide valuable context and
-  history.
+    history.
 
 ## About the Project
 
@@ -36,18 +36,18 @@
 ## Validating Your Work: Pre-Commit
 
 - Agent completion hooks run targeted pre-commit checks on files changed. If a hook reports a failure, delegate fixing and
-  rechecking to a subagent. If hooks or subagents are unavailable, run
-  `bash .agents/run_validation.sh . .venv/bin/python .agents/hooks/run_precommit.py` yourself with a limit of 2 attempts.
+    rechecking to a subagent. If hooks or subagents are unavailable, run
+    `bash .agents/run_validation.sh . .venv/bin/python .agents/hooks/run_precommit.py` yourself with a limit of 2 attempts.
 - Do not add pre-commit ignore rules.
 - Try to avoid inline ignore lines for linting/pre-commit. For exceptions, follow the library's commenting standards.
 
 ## Validating Your Work: Command Approvals
 
 - Keep the testing skills' commands and filters, passing their working directory as the runner's first argument. For example:
-  `bash .agents/run_validation.sh . some_command`.
+    `bash .agents/run_validation.sh . some_command`.
 - Scoped approvals for the runner live in `.codex/rules/test-commands.rules`, `.claude/settings.json`, `.gemini/settings.json`,
-  `.cursor/cli.json`, and `.cursor/permissions.json`. Approve only specific test and pre-commit prefixes through the runner, never
-  arbitrary commands through it.
+    `.cursor/cli.json`, and `.cursor/permissions.json`. Approve only specific test and pre-commit prefixes through the runner,
+    never arbitrary commands through it.
 
 ## General Style
 
@@ -65,10 +65,10 @@
 
 - Emulate established names for modules, public APIs, internal helpers, and test fixtures.
 - Avoid vague method/class/variable names like execute, run, profile, matches, result, or Command. A unique, searchable name is
-  preferred for shared/public/entrypoint names. Globally unique names make global search much easier.
+    preferred for shared/public/entrypoint names. Globally unique names make global search much easier.
 - Generally avoid duplicate file names to make directory traversal easier.
 - Avoid generic file names like routes.ts, utils.py, models.py, def main(), def run(), etc. Common names can make IDE
-  traversal/search much more difficult.
+    traversal/search much more difficult.
 
 ## Code Style: Commenting
 
@@ -85,8 +85,8 @@
 
 - Emulate existing exception types, messages, and handling at API boundaries.
 - Generally avoid exception handling like `try: some_code(); except Exception: pass`. Prefer targeted catch/excepts. Only
-  catch/except all for risky, non-important components or to avoid crashes in long-running commands. And if you add a generic
-  catch/except, add a comment explaining the practical reason why it was added.
+    catch/except all for risky, non-important components or to avoid crashes in long-running commands. And if you add a generic
+    catch/except, add a comment explaining the practical reason why it was added.
 
 ## Error Avoidance
 
@@ -97,7 +97,7 @@
 - Use the dependency skill.
 - Prefer the standard library and existing dependencies over adding runtime dependencies.
 - Keep published dependency ranges broad enough for downstream applications; exact pins belong in development tooling and
-  lockfiles.
+    lockfiles.
 - Do not raise dependency minimums or add upper bounds without a demonstrated compatibility requirement.
 
 ## Data Structures
