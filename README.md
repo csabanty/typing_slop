@@ -54,6 +54,7 @@ This provides utilities for tasks like:
 
 - [Installation Requirements](#installation-requirements)
 - [Installation](#installation)
+- [Docs](#docs)
 - [Example Use Cases](#example-use-cases)
 - [Examples](#examples)
 - [Development](#development)
@@ -78,6 +79,10 @@ pip install typing_slop
 ```bash
 uv add typing_slop
 ```
+
+## Docs
+
+[https://typing-slop.readthedocs.io/en/latest/](https://typing-slop.readthedocs.io/en/latest/)
 
 ## Example Use Cases
 
