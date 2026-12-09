@@ -38,7 +38,7 @@
 </table>
 <!-- markdownlint-enable MD033 -->
 
-Assorted excessively-tested, Pydantic-centric Python utilities to extract, classify, and unwrap type hints.
+Pydantic-centric Python utilities to extract, classify, and unwrap type hints.
 
 This provides utilities for tasks like:
 

@@ -1,4 +1,4 @@
-"""Assorted Pydantic-centric Python typing utilities to extract, classify, and unwrap type hints."""
+"""Pydantic-centric Python typing utilities to extract, classify, and unwrap type hints."""
 
 from __future__ import annotations
 
