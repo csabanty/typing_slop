@@ -36,25 +36,22 @@ def _invoke_validation(
     )
 
 
-def _read_validation_log(
+def _read_failure_log(
     repository: Path,
     completed: subprocess.CompletedProcess[str],
 ) -> tuple[Path, str, int]:
-    """Check the exact status output and remove its private log after reading it."""
-    status = (
-        "PASS" if completed.returncode == 0 else f"FAIL (exit {completed.returncode})"
-    )
-    output = completed.stdout if completed.returncode == 0 else completed.stderr
+    """Check the exact failure status output and remove its private log after reading it."""
+    status = f"FAIL (exit {completed.returncode})"
     expected_dir = (repository / ".agents" / ".tmp").resolve()
     matched = re.fullmatch(
         re.escape(status)
         + r": ("
         + re.escape(str(expected_dir))
-        + r"/agent-validation\.[A-Za-z0-9]+)\n",
-        output,
+        + r"/agentv_\d{6}_\d{6}_[A-Za-z0-9]+)\n",
+        completed.stderr,
     )
     assert matched is not None
-    assert (completed.stderr if completed.returncode == 0 else completed.stdout) == ""
+    assert completed.stdout == ""
     log_path = Path(matched.group(1))
     try:
         return log_path, log_path.read_text(), stat.S_IMODE(log_path.stat().st_mode)
@@ -62,9 +59,27 @@ def _read_validation_log(
         log_path.unlink()
 
 
-@pytest.mark.parametrize("exit_status", [0, 1, 2, 37, 127])
-def test_run_validation_status_and_output(tmp_path: Path, exit_status: int) -> None:
-    """Capture both output streams and preserve successful and failing exit statuses."""
+def test_run_validation_success_deletes_log(tmp_path: Path) -> None:
+    """Print PASS and remove the temporary log file when the command succeeds."""
+    repository = _build_repository(tmp_path)
+    fake_command = repository / "fake command.sh"
+    fake_command.write_text(
+        'printf "standard output\\n"\nprintf "standard error\\n" >&2\nexit 0\n'
+    )
+
+    completed = _invoke_validation(repository, ".", "bash", str(fake_command))
+
+    assert completed.returncode == 0
+    assert completed.stdout == "PASS\n"
+    assert completed.stderr == ""
+    assert list((repository / ".agents" / ".tmp").iterdir()) == []
+
+
+@pytest.mark.parametrize("exit_status", [1, 2, 37, 127])
+def test_run_validation_failure_status_and_output(
+    tmp_path: Path, exit_status: int
+) -> None:
+    """Capture both output streams and preserve failing exit statuses in a private log."""
     repository = _build_repository(tmp_path)
     fake_command = repository / "fake command.sh"
     fake_command.write_text(
@@ -76,7 +91,7 @@ def test_run_validation_status_and_output(tmp_path: Path, exit_status: int) -> N
     )
 
     assert completed.returncode == exit_status
-    _, contents, mode = _read_validation_log(repository, completed)
+    _, contents, mode = _read_failure_log(repository, completed)
     assert contents == "standard output\nstandard error\n"
     assert mode == 0o600
 
@@ -84,8 +99,9 @@ def test_run_validation_status_and_output(tmp_path: Path, exit_status: int) -> N
 def test_run_validation_literal_arguments_and_directory(tmp_path: Path) -> None:
     """Keep shell syntax literal and select the directory relative to the helper's repository."""
     repository = _build_repository(tmp_path)
+    captured = repository / "captured.txt"
     fake_command = repository / "fake command.sh"
-    fake_command.write_text('pwd -P\nprintf "<%s>\\n" "$@"\n')
+    fake_command.write_text(f'{{ pwd -P; printf "<%s>\\n" "$@"; }} > "{captured}"\n')
     arguments = (
         "with spaces",
         "$(touch injected)",
@@ -101,22 +117,24 @@ def test_run_validation_literal_arguments_and_directory(tmp_path: Path) -> None:
     )
 
     assert completed.returncode == 0
-    _, contents, _ = _read_validation_log(repository, completed)
-    assert contents == str(
+    assert completed.stdout == "PASS\n"
+    assert completed.stderr == ""
+    assert list((repository / ".agents" / ".tmp").iterdir()) == []
+    assert captured.read_text() == str(
         (repository / "working directory").resolve()
     ) + "\n" + "".join(f"<{argument}>\n" for argument in arguments)
     assert not (repository / "working directory" / "injected").exists()
 
 
 def test_run_validation_unique_logs(tmp_path: Path) -> None:
-    """Give repeated invocations different private log files."""
+    """Give repeated failing invocations different private log files."""
     repository = _build_repository(tmp_path)
-    first = _invoke_validation(repository, ".", "bash", "-c", ":")
-    second = _invoke_validation(repository, ".", "bash", "-c", ":")
+    first = _invoke_validation(repository, ".", "bash", "-c", "exit 1")
+    second = _invoke_validation(repository, ".", "bash", "-c", "exit 1")
 
-    first_path, first_contents, first_mode = _read_validation_log(repository, first)
-    second_path, second_contents, second_mode = _read_validation_log(repository, second)
-    assert first.returncode == second.returncode == 0
+    first_path, first_contents, first_mode = _read_failure_log(repository, first)
+    second_path, second_contents, second_mode = _read_failure_log(repository, second)
+    assert first.returncode == second.returncode == 1
     assert first_path != second_path
     assert (first_contents, second_contents, first_mode, second_mode) == (
         "",
@@ -191,7 +209,7 @@ def test_run_validation_missing_executable(tmp_path: Path) -> None:
     completed = _invoke_validation(repository, ".", missing_command)
 
     assert completed.returncode == 127
-    _, contents, mode = _read_validation_log(repository, completed)
+    _, contents, mode = _read_failure_log(repository, completed)
     diagnostic = re.sub(r": line \d+: ", ": ", contents)
     assert (
         diagnostic
