@@ -2,7 +2,14 @@
 
 <!-- Disable to use HTML. -->
 
-# <img alt="Sloppy the Bucket" src="docs/_img/sloppy_the_bucket.png" height="42" align="absmiddle">  Python Typing Slop
+<h1>
+<img
+  alt="Sloppy the Bucket"
+  src="https://raw.githubusercontent.com/csabanty/typing_slop/main/docs/_img/sloppy_the_bucket.png"
+  height="42"
+  align="absmiddle"
+> &nbsp;Python Typing Slop
+</h1>
 
 <table>
 <tr>
@@ -48,7 +55,7 @@ This provides utilities for tasks like:
 - Extract `list[int]` from `dict[str, list[int]]`.
 - Get all field names and type hints from a Pydantic model, dataclass, or `TypedDict`.
 
-[~150 base types](docs/supported_types.md) are tested and supported.
+[~150 base types](https://github.com/csabanty/typing_slop/blob/main/docs/supported_types.md) are tested and supported.
 
 ## Table of Contents
 
@@ -58,7 +65,7 @@ This provides utilities for tasks like:
 - [Example Use Cases](#example-use-cases)
 - [Examples](#examples)
 - [Development](#development)
-- [Contributing](CONTRIBUTING.md)
+- [Contributing](https://github.com/csabanty/typing_slop/blob/main/CONTRIBUTING.md)
 - [License](#license)
 
 ## Installation Requirements
@@ -111,7 +118,10 @@ import pydantic
 from typing_slop import get_type_hint, is_type_hint
 
 assert is_type_hint.is_list_type_hint(
-    Annotated[list[Annotated[dict[str, list[pydantic.PositiveInt | None]], "nested"]] | None, "outer"]
+    Annotated[
+        list[Annotated[dict[str, list[pydantic.PositiveInt | None]], "nested"]] | None,
+        "outer",
+    ]
 ) is True
 
 assert is_type_hint.is_int_type_hint(
@@ -128,7 +138,9 @@ assert get_type_hint.unwrap_type_hint(
 
 UserId = NewType("UserId", int)
 assert get_type_hint.unwrap_type_hint(Annotated[UserId | None, "nullable ID"]) is int
-assert is_type_hint.is_optional_type_hint(Annotated[list[dict[str, list[int | None]]] | None, "outer"]) is True
+assert is_type_hint.is_optional_type_hint(
+    Annotated[list[dict[str, list[int | None]]] | None, "outer"]
+) is True
 ```
 
 ### Nested Pydantic Models
@@ -197,7 +209,9 @@ uv run nox -s docs
 ### Development: Generate "Supported Types" Docs
 
 ```bash
-PYTHONPATH=tests uv run python -m typing_slop_fixtures.generate_supported_types_docs --output docs/supported_types.md --readme README.md
+PYTHONPATH=tests uv run python -m typing_slop_fixtures.generate_supported_types_docs \
+    --output docs/supported_types.md \
+    --readme README.md
 ```
 
 ### Development: Run Docs Server
