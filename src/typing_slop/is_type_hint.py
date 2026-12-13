@@ -3,9 +3,10 @@
 from __future__ import annotations
 
 import sys
+from enum import Enum
 from logging import getLogger
 from types import UnionType
-from typing import Annotated, Union, cast, get_args, get_origin
+from typing import Annotated, Any, Literal, Union, cast, get_args, get_origin
 
 from typing_extensions import TypeAliasType
 
@@ -226,6 +227,7 @@ def is_complex_type_hint(type_hint: TypeForm[object]) -> bool:
         - [`is_decimal_like_type_hint`][typing_slop.is_type_hint.is_decimal_like_type_hint]
         - [`is_decimal_type_hint`][typing_slop.is_type_hint.is_decimal_type_hint]
         - [`is_float_type_hint`][typing_slop.is_type_hint.is_float_type_hint]
+        - [`is_fraction_type_hint`][typing_slop.is_type_hint.is_fraction_type_hint]
         - [`is_int_type_hint`][typing_slop.is_type_hint.is_int_type_hint]
         - [`is_numeric_type_hint`][typing_slop.is_type_hint.is_numeric_type_hint]
 
@@ -456,6 +458,7 @@ def is_decimal_like_type_hint(type_hint: TypeForm[object]) -> bool:
         - [`is_complex_type_hint`][typing_slop.is_type_hint.is_complex_type_hint]
         - [`is_decimal_type_hint`][typing_slop.is_type_hint.is_decimal_type_hint]
         - [`is_float_type_hint`][typing_slop.is_type_hint.is_float_type_hint]
+        - [`is_fraction_type_hint`][typing_slop.is_type_hint.is_fraction_type_hint]
         - [`is_int_type_hint`][typing_slop.is_type_hint.is_int_type_hint]
         - [`is_numeric_type_hint`][typing_slop.is_type_hint.is_numeric_type_hint]
 
@@ -503,6 +506,7 @@ def is_decimal_type_hint(type_hint: TypeForm[object]) -> bool:
         - [`is_complex_type_hint`][typing_slop.is_type_hint.is_complex_type_hint]
         - [`is_decimal_like_type_hint`][typing_slop.is_type_hint.is_decimal_like_type_hint]
         - [`is_float_type_hint`][typing_slop.is_type_hint.is_float_type_hint]
+        - [`is_fraction_type_hint`][typing_slop.is_type_hint.is_fraction_type_hint]
         - [`is_int_type_hint`][typing_slop.is_type_hint.is_int_type_hint]
         - [`is_numeric_type_hint`][typing_slop.is_type_hint.is_numeric_type_hint]
 
@@ -623,6 +627,7 @@ def is_float_type_hint(type_hint: TypeForm[object]) -> bool:
         - [`is_complex_type_hint`][typing_slop.is_type_hint.is_complex_type_hint]
         - [`is_decimal_like_type_hint`][typing_slop.is_type_hint.is_decimal_like_type_hint]
         - [`is_decimal_type_hint`][typing_slop.is_type_hint.is_decimal_type_hint]
+        - [`is_fraction_type_hint`][typing_slop.is_type_hint.is_fraction_type_hint]
         - [`is_int_type_hint`][typing_slop.is_type_hint.is_int_type_hint]
         - [`is_numeric_type_hint`][typing_slop.is_type_hint.is_numeric_type_hint]
 
@@ -645,6 +650,49 @@ def is_float_type_hint(type_hint: TypeForm[object]) -> bool:
     result = is_python_type.is_float_type(get_type_hint.unwrap_type_hint(type_hint))
     _LOG.debug(
         "is_float_type_hint called.", extra={"type_hint": type_hint, "result": result}
+    )
+    return result
+
+
+def is_fraction_type_hint(type_hint: TypeForm[object]) -> bool:
+    """Return True if the unwrapped base type is Fraction or a Fraction subclass.
+
+    Args:
+        type_hint: The type hint to inspect.
+
+    Returns:
+        True if the unwrapped base type is Fraction or a Fraction subclass; otherwise False.
+
+    See Also:
+        - [`is_complex_type_hint`][typing_slop.is_type_hint.is_complex_type_hint]
+        - [`is_decimal_like_type_hint`][typing_slop.is_type_hint.is_decimal_like_type_hint]
+        - [`is_decimal_type_hint`][typing_slop.is_type_hint.is_decimal_type_hint]
+        - [`is_float_type_hint`][typing_slop.is_type_hint.is_float_type_hint]
+        - [`is_fraction_type`][typing_slop.is_python_type.is_fraction_type]
+        - [`is_int_type_hint`][typing_slop.is_type_hint.is_int_type_hint]
+        - [`is_numeric_type_hint`][typing_slop.is_type_hint.is_numeric_type_hint]
+
+    Examples:
+        >>> from fractions import Fraction
+        >>> from typing import Annotated
+        >>> from typing_slop import is_type_hint
+
+        >>> is_type_hint.is_fraction_type_hint(Fraction)
+        True
+
+        >>> is_type_hint.is_fraction_type_hint(Fraction | None)
+        True
+
+        >>> is_type_hint.is_fraction_type_hint(Annotated[Fraction, 'x'])
+        True
+
+        >>> is_type_hint.is_fraction_type_hint(float)
+        False
+    """
+    result = is_python_type.is_fraction_type(get_type_hint.unwrap_type_hint(type_hint))
+    _LOG.debug(
+        "is_fraction_type_hint called.",
+        extra={"type_hint": type_hint, "result": result},
     )
     return result
 
@@ -709,6 +757,7 @@ def is_int_type_hint(type_hint: TypeForm[object]) -> bool:
         - [`is_decimal_like_type_hint`][typing_slop.is_type_hint.is_decimal_like_type_hint]
         - [`is_decimal_type_hint`][typing_slop.is_type_hint.is_decimal_type_hint]
         - [`is_float_type_hint`][typing_slop.is_type_hint.is_float_type_hint]
+        - [`is_fraction_type_hint`][typing_slop.is_type_hint.is_fraction_type_hint]
         - [`is_numeric_type_hint`][typing_slop.is_type_hint.is_numeric_type_hint]
 
     Examples:
@@ -1099,6 +1148,123 @@ def is_model_type_hint(type_hint: TypeForm[object]) -> bool:
     return result
 
 
+def is_none_type_hint(type_hint: TypeForm[object]) -> bool:
+    """Return True if the unwrapped base type is type(None) (NoneType).
+
+    Args:
+        type_hint: The type hint to inspect.
+
+    Returns:
+        True if the unwrapped base type is type(None); otherwise False.
+
+    See Also:
+        - [`is_none_type`][typing_slop.is_python_type.is_none_type]
+        - [`is_nullable_type_hint`][typing_slop.is_type_hint.is_nullable_type_hint]
+        - [`unwrap_type_hint`][typing_slop.get_type_hint.unwrap_type_hint]
+
+    Examples:
+        >>> from typing import Annotated
+        >>> from typing_slop import is_type_hint
+
+        >>> is_type_hint.is_none_type_hint(type(None))
+        True
+
+        >>> is_type_hint.is_none_type_hint(Annotated[type(None), 'x'])
+        True
+
+        >>> is_type_hint.is_none_type_hint(int | None)
+        False
+
+        >>> is_type_hint.is_none_type_hint(int)
+        False
+    """
+    result = is_python_type.is_none_type(get_type_hint.unwrap_type_hint(type_hint))
+    _LOG.debug(
+        "is_none_type_hint called.",
+        extra={"type_hint": type_hint, "result": result},
+    )
+    return result
+
+
+def is_nullable_type_hint(type_hint: TypeForm[object]) -> bool:
+    """Return whether a type hint permits None as a value.
+
+    Required and NotRequired describe key presence, so neither changes whether
+    the value itself accepts None. Any accepts None; object is left opaque.
+
+    Args:
+        type_hint: The type hint to inspect.
+
+    Returns:
+        bool: True for Any, None, nullable unions, and literals or enums containing None.
+            Only the outer value is inspected; nullable container elements do not
+            make the container nullable. Enum members are inspected by value, so
+            a nullable Enum class is recognized even though None is not a member.
+            object and unresolved forward references return False.
+
+    Raises:
+        TypeError: If outer aliases form a recursive cycle.
+        NameError: If a native type alias contains an unresolved name.
+
+    See Also:
+        - [`is_none_type_hint`][typing_slop.is_type_hint.is_none_type_hint]
+        - [`is_optional_type_hint`][typing_slop.is_type_hint.is_optional_type_hint]
+        - [`unwrap_type_hint_wrappers`][typing_slop.get_type_hint.unwrap_type_hint_wrappers]
+        - [`unwrap_type_hint`][typing_slop.get_type_hint.unwrap_type_hint]
+
+    Examples:
+        >>> from typing import Any, Literal
+        >>> from typing_extensions import NotRequired
+        >>> from typing_slop.is_type_hint import is_nullable_type_hint
+
+        >>> is_nullable_type_hint(int | None)
+        True
+
+        >>> is_nullable_type_hint(list[int | None])
+        False
+
+        >>> is_nullable_type_hint(NotRequired[int])
+        False
+
+        >>> is_nullable_type_hint(Literal[1, None])
+        True
+
+        >>> is_nullable_type_hint(Any)
+        True
+
+        >>> is_nullable_type_hint(type(None))
+        True
+
+        >>> is_nullable_type_hint(object)
+        False
+
+        >>> from enum import Enum
+        >>> class Status(Enum):
+        ...     ACTIVE = 'active'
+        ...     UNKNOWN = None
+
+        >>> is_nullable_type_hint(Status)
+        True
+    """
+    unwrapped_type_hint = get_type_hint.unwrap_type_hint_wrappers(type_hint)
+    if unwrapped_type_hint is Any or (
+        unwrapped_type_hint is None or unwrapped_type_hint is type(None)
+    ):
+        return True
+
+    if get_origin(unwrapped_type_hint) in (Union, UnionType):
+        return any(
+            is_nullable_type_hint(member) for member in get_args(unwrapped_type_hint)
+        )
+
+    if isinstance(unwrapped_type_hint, type) and issubclass(unwrapped_type_hint, Enum):
+        return any(member.value is None for member in unwrapped_type_hint)
+
+    return get_origin(unwrapped_type_hint) is Literal and None in get_args(
+        unwrapped_type_hint
+    )
+
+
 def is_numeric_type_hint(type_hint: TypeForm[object]) -> bool:
     """Return True for Number subclasses or Decimal after unwrapping, excluding bool.
 
@@ -1119,6 +1285,7 @@ def is_numeric_type_hint(type_hint: TypeForm[object]) -> bool:
         - [`is_decimal_like_type_hint`][typing_slop.is_type_hint.is_decimal_like_type_hint]
         - [`is_decimal_type_hint`][typing_slop.is_type_hint.is_decimal_type_hint]
         - [`is_float_type_hint`][typing_slop.is_type_hint.is_float_type_hint]
+        - [`is_fraction_type_hint`][typing_slop.is_type_hint.is_fraction_type_hint]
         - [`is_int_type_hint`][typing_slop.is_type_hint.is_int_type_hint]
 
     Examples:
@@ -1169,6 +1336,7 @@ def is_optional_type_hint(type_hint: TypeForm[object]) -> bool:
         bool: True if the type includes None at the top Annotated/Union layer; otherwise False.
 
     See Also:
+        - [`is_nullable_type_hint`][typing_slop.is_type_hint.is_nullable_type_hint]
         - [`is_union_type_hint`][typing_slop.is_type_hint.is_union_type_hint]
 
     Examples:

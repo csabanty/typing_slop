@@ -76,6 +76,10 @@ class _CustomDict(dict[str, int]):
     """Dict subclass included only by broad collection predicates."""
 
 
+class _CustomFraction(Fraction):
+    """Fraction subclasses retain fraction classification."""
+
+
 class _CustomFrozenset(frozenset[int]):
     """Frozenset subclass included only by broad collection predicates."""
 
@@ -236,6 +240,33 @@ def test_is_float_type_rejects_values() -> None:
 
 @pytest.mark.parametrize(
     ("python_type", "expected"),
+    (
+        (Annotated[Fraction, "wrapped"], False),
+        (Any, False),
+        (Decimal, False),
+        (Fraction, True),
+        (Fraction | None, False),
+        (None, False),
+        (_CustomFraction, True),
+        (float, False),
+        (int, False),
+        (list[Fraction], False),
+    ),
+)
+def test_is_fraction_type(python_type: TypeForm[object], *, expected: bool) -> None:
+    """Fractions include subclasses while wrappers and unrelated numbers are excluded."""
+    assert is_python_type.is_fraction_type(python_type) is expected
+    if python_type is _CustomFraction:
+        assert (
+            is_type_hint.is_fraction_type_hint(
+                Annotated[_CustomFraction | None, "fraction"]
+            )
+            is True
+        )
+
+
+@pytest.mark.parametrize(
+    ("python_type", "expected"),
     [
         (Annotated[int, "x"], False),
         (ByteSize, True),
@@ -249,6 +280,22 @@ def test_is_int_type_excludes_bool(
 ) -> None:
     """is_int_type should include int subclasses but never bool."""
     assert is_python_type.is_int_type(python_type) is expected
+
+
+@pytest.mark.parametrize(
+    ("python_type", "expected"),
+    (
+        (Annotated[type(None), "wrapped"], False),
+        (Any, False),
+        (None, False),
+        (int | None, False),
+        (object, False),
+        (type(None), True),
+    ),
+)
+def test_is_none_type(python_type: TypeForm[object], *, expected: bool) -> None:
+    """Only the NoneType class matches the concrete None predicate."""
+    assert is_python_type.is_none_type(python_type) is expected
 
 
 @pytest.mark.parametrize(
@@ -353,6 +400,26 @@ def test_is_python_type_exact_predicates(
     assert hint_predicate(str | python_type | None) is False
 
 
+def test_is_python_type_generic_alias_defensive_false() -> None:
+    """Generic aliases must not match scalar/ABC predicates via _safe_issubclass."""
+    alias: TypeForm[object] = list[int]
+
+    assert is_python_type._safe_issubclass(alias, int) is False
+    assert is_python_type._safe_issubclass(int, int) is True
+
+    assert is_python_type.is_date_like_type(alias) is False
+    assert is_python_type.is_date_type(alias) is False
+    assert is_python_type.is_datetime_type(alias) is False
+    assert is_python_type.is_enum_type(alias) is False
+    assert is_python_type.is_int_type(alias) is False
+    assert is_python_type.is_mapping_type(alias) is False
+    assert is_python_type.is_numeric_type(alias) is False
+    assert is_python_type.is_path_type(alias) is False
+    assert is_python_type.is_pydantic_model_type(alias) is False
+    assert is_python_type.is_str_type(alias) is False
+    assert is_python_type.is_url_type(alias) is False
+
+
 @pytest.mark.parametrize(
     ("type_hint", "predicate_name", "expected"),
     [
@@ -423,6 +490,11 @@ def test_is_python_type_hint_predicates(
     assert _HINT_PREDICATES[predicate_name](type_hint) is expected
 
 
+def test_is_python_type_mapping_type_rejects_type_metaclass() -> None:
+    """The bare type metaclass is not a Mapping subclass."""
+    assert is_python_type.is_mapping_type(type) is False
+
+
 def test_is_python_type_predicate_annotations() -> None:
     """Every predicate requires a type expression instead of an arbitrary value."""
     for module, parameter_name in (
@@ -439,6 +511,50 @@ def test_is_python_type_predicate_annotations() -> None:
             name: get_type_hints(predicate)[parameter_name]
             for name, predicate in predicates.items()
         } == dict.fromkeys(predicates, TypeForm[object])
+
+
+def test_is_python_type_predicate_parity() -> None:
+    """Scalar predicates expose both direct-type and unwrapping hint helpers."""
+    base_names = {
+        name.removesuffix("_type")
+        for name, predicate in getmembers(is_python_type, isfunction)
+        if name.startswith("is_") and predicate.__module__ == is_python_type.__name__
+    }
+    hint_names = {
+        name.removesuffix("_type_hint")
+        for name, predicate in getmembers(is_type_hint, isfunction)
+        if name.startswith("is_") and predicate.__module__ == is_type_hint.__name__
+    }
+
+    assert (
+        hint_names - {"is_nullable", "is_optional", "is_type_hint_with_marker"}
+        == base_names
+    )
+
+
+@pytest.mark.parametrize(
+    ("python_type", "predicate_name", "expected"),
+    _CONCRETE_CASES,
+    ids=[
+        f"{predicate_name}-{expected}-{python_type!r}"
+        for python_type, predicate_name, expected in _CONCRETE_CASES
+    ],
+)
+def test_is_python_type_predicates(
+    python_type: TypeForm[object],
+    predicate_name: str,
+    expected: bool,
+) -> None:
+    """is_*_type predicates should classify concrete Python/Pydantic types."""
+    assert _PREDICATES[predicate_name](python_type) is expected
+
+
+def test_is_python_type_safe_issubclass_rejects_instances_and_unions() -> None:
+    """Instances, unions, and strings are not classes; issubclass must not raise."""
+    assert is_python_type._safe_issubclass(3, int) is False
+    assert is_python_type._safe_issubclass("int", int) is False
+    assert is_python_type._safe_issubclass(int | str, object) is False
+    assert is_python_type._safe_issubclass(bool, int) is True
 
 
 @pytest.mark.parametrize(
@@ -463,39 +579,6 @@ def test_is_python_type_structured_models(
         is_python_type.is_typed_dict_type(python_type),
         is_python_type.is_model_type(python_type),
     ) == expected
-
-
-def test_is_python_type_predicate_parity() -> None:
-    """Scalar predicates expose both direct-type and unwrapping hint helpers."""
-    base_names = {
-        name.removesuffix("_type")
-        for name, predicate in getmembers(is_python_type, isfunction)
-        if name.startswith("is_") and predicate.__module__ == is_python_type.__name__
-    }
-    hint_names = {
-        name.removesuffix("_type_hint")
-        for name, predicate in getmembers(is_type_hint, isfunction)
-        if name.startswith("is_") and predicate.__module__ == is_type_hint.__name__
-    }
-
-    assert hint_names - {"is_optional", "is_type_hint_with_marker"} == base_names
-
-
-@pytest.mark.parametrize(
-    ("python_type", "predicate_name", "expected"),
-    _CONCRETE_CASES,
-    ids=[
-        f"{predicate_name}-{expected}-{python_type!r}"
-        for python_type, predicate_name, expected in _CONCRETE_CASES
-    ],
-)
-def test_is_python_type_predicates(
-    python_type: TypeForm[object],
-    predicate_name: str,
-    expected: bool,
-) -> None:
-    """is_*_type predicates should classify concrete Python/Pydantic types."""
-    assert _PREDICATES[predicate_name](python_type) is expected
 
 
 @pytest.mark.parametrize(
@@ -528,6 +611,7 @@ def test_is_python_type_supported_registry_unwrapped(case: SupportedTypeCase) ->
     assert is_python_type.is_dict_type(unwrapped) is case.is_dict
     assert is_python_type.is_enum_type(unwrapped) is case.is_enum
     assert is_python_type.is_float_type(unwrapped) is case.is_float
+    assert is_python_type.is_fraction_type(unwrapped) is case.is_fraction
     assert is_python_type.is_frozenset_type(unwrapped) is case.is_frozenset
     assert is_python_type.is_int_type(unwrapped) is case.is_int
     assert is_python_type.is_ip_address_type(unwrapped) is case.is_ip_address
@@ -539,6 +623,7 @@ def test_is_python_type_supported_registry_unwrapped(case: SupportedTypeCase) ->
     assert is_python_type.is_literal_type(unwrapped) is case.is_literal
     assert is_python_type.is_mapping_type(unwrapped) is case.is_mapping
     assert is_python_type.is_model_type(unwrapped) is case.is_typing_slop_model
+    assert is_python_type.is_none_type(unwrapped) is case.is_none
     assert is_python_type.is_numeric_type(unwrapped) is case.is_numeric
     assert is_python_type.is_path_type(unwrapped) is case.is_path
     assert is_python_type.is_pydantic_model_type(unwrapped) is case.is_pydantic
@@ -650,36 +735,3 @@ def test_is_subclass_type_invalid_expected_type(expected_type: Any) -> None:
 def test_is_union_type(python_type: TypeForm[object], *, expected: bool) -> None:
     """Recognize outer unions without unwrapping annotations or inspecting element types."""
     assert is_python_type.is_union_type(python_type) is expected
-
-
-def test_is_python_type_generic_alias_defensive_false() -> None:
-    """Generic aliases must not match scalar/ABC predicates via _safe_issubclass."""
-    alias: TypeForm[object] = list[int]
-
-    assert is_python_type._safe_issubclass(alias, int) is False
-    assert is_python_type._safe_issubclass(int, int) is True
-
-    assert is_python_type.is_date_like_type(alias) is False
-    assert is_python_type.is_date_type(alias) is False
-    assert is_python_type.is_datetime_type(alias) is False
-    assert is_python_type.is_enum_type(alias) is False
-    assert is_python_type.is_int_type(alias) is False
-    assert is_python_type.is_mapping_type(alias) is False
-    assert is_python_type.is_numeric_type(alias) is False
-    assert is_python_type.is_path_type(alias) is False
-    assert is_python_type.is_pydantic_model_type(alias) is False
-    assert is_python_type.is_str_type(alias) is False
-    assert is_python_type.is_url_type(alias) is False
-
-
-def test_is_python_type_mapping_type_rejects_type_metaclass() -> None:
-    """The bare type metaclass is not a Mapping subclass."""
-    assert is_python_type.is_mapping_type(type) is False
-
-
-def test_is_python_type_safe_issubclass_rejects_instances_and_unions() -> None:
-    """Instances, unions, and strings are not classes; issubclass must not raise."""
-    assert is_python_type._safe_issubclass(3, int) is False
-    assert is_python_type._safe_issubclass("int", int) is False
-    assert is_python_type._safe_issubclass(int | str, object) is False
-    assert is_python_type._safe_issubclass(bool, int) is True

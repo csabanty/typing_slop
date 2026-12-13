@@ -20,6 +20,8 @@ from typing_slop_fixtures.fixture_types import (
     SupportedExampleIntEnum,
     SupportedExampleStrEnum,
     SupportedNestedModel,
+    SupportedNullableAlias,
+    SupportedNullableEnum,
     SupportedPydanticDataclass,
     SupportedStdDataclass,
 )
@@ -51,6 +53,9 @@ class SupportedTypesDataclass:
     nested_dataclass: SupportedStdDataclass
     nested_model: SupportedNestedModel
     nested_pydantic_dataclass: SupportedPydanticDataclass
+    nullable_alias: SupportedNullableAlias
+    nullable_enum: SupportedNullableEnum
+    nullable_literal: Literal[1, None]  # noqa: PYI061 - intentionally covering nullable literal choices
     optional_int: int | None
     path_value: Path
     set_value: set[str]

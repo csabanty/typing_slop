@@ -122,6 +122,7 @@ _SupportedGenericParam = TypeVar("_SupportedGenericParam")
 
 # TypeAliasType is also the runtime representation of PEP 695 aliases on Python 3.12+.
 # Use the backport constructor so these fixtures remain importable on Python 3.10.
+SupportedNullableAlias = TypeAliasType("SupportedNullableAlias", int | None)
 SupportedScoreMap = TypeAliasType("SupportedScoreMap", dict[str, float])
 SupportedUserId = TypeAliasType("SupportedUserId", Annotated[str, Field(min_length=1)])
 
@@ -169,6 +170,13 @@ class SupportedDogVariant(BaseModel):
 
 class SupportedEmptyEnum(Enum):
     """Empty enum used to cover value extraction and scalar type defaults."""
+
+
+@dataclass(frozen=True, kw_only=True, slots=True)
+class SupportedEnumDisplayValue:
+    """Object-valued enum members can provide a scalar display name."""
+
+    display_name: object
 
 
 class SupportedExampleDateEnum(date, Enum):
@@ -262,9 +270,31 @@ class SupportedNestedModel(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True, strict=True)
 
 
+class SupportedNullableEnum(Enum):
+    """An enum can accept None without being an optional annotation."""
+
+    NONE = None
+    VALUE = 1
+
+
 @pydantic_dataclass(frozen=True, kw_only=True, slots=True)
 class SupportedPydanticDataclass:
     """Empty Pydantic dataclass so elastic properties stay {} after traversal fill-in."""
+
+
+class SupportedScalarValueEnum(Enum):
+    """Scalar extraction covers primitives, display names, and unsupported values."""
+
+    BOOL = True
+    BYTES = b"bytes"
+    DISPLAY = SupportedEnumDisplayValue(display_name="display")
+    EMPTY_DISPLAY = SupportedEnumDisplayValue(display_name="")
+    FLOAT = 1.25
+    INT = 2
+    INVALID_DISPLAY = SupportedEnumDisplayValue(display_name=3)
+    NONE = None
+    STR = "text"
+    TUPLE = (1, 2)
 
 
 class SupportedSelfModel(BaseModel):

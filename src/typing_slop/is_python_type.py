@@ -279,6 +279,7 @@ def is_complex_type(python_type: TypeForm[object]) -> bool:
         - [`is_decimal_like_type`][typing_slop.is_python_type.is_decimal_like_type]
         - [`is_decimal_type`][typing_slop.is_python_type.is_decimal_type]
         - [`is_float_type`][typing_slop.is_python_type.is_float_type]
+        - [`is_fraction_type`][typing_slop.is_python_type.is_fraction_type]
         - [`is_int_type`][typing_slop.is_python_type.is_int_type]
         - [`is_numeric_type`][typing_slop.is_python_type.is_numeric_type]
 
@@ -518,6 +519,7 @@ def is_decimal_like_type(python_type: TypeForm[object]) -> bool:
         - [`is_complex_type`][typing_slop.is_python_type.is_complex_type]
         - [`is_decimal_type`][typing_slop.is_python_type.is_decimal_type]
         - [`is_float_type`][typing_slop.is_python_type.is_float_type]
+        - [`is_fraction_type`][typing_slop.is_python_type.is_fraction_type]
         - [`is_int_type`][typing_slop.is_python_type.is_int_type]
         - [`is_numeric_type`][typing_slop.is_python_type.is_numeric_type]
 
@@ -557,6 +559,7 @@ def is_decimal_type(python_type: TypeForm[object]) -> bool:
         - [`is_complex_type`][typing_slop.is_python_type.is_complex_type]
         - [`is_decimal_like_type`][typing_slop.is_python_type.is_decimal_like_type]
         - [`is_float_type`][typing_slop.is_python_type.is_float_type]
+        - [`is_fraction_type`][typing_slop.is_python_type.is_fraction_type]
         - [`is_int_type`][typing_slop.is_python_type.is_int_type]
         - [`is_numeric_type`][typing_slop.is_python_type.is_numeric_type]
 
@@ -664,6 +667,7 @@ def is_float_type(python_type: TypeForm[object]) -> bool:
         - [`is_complex_type`][typing_slop.is_python_type.is_complex_type]
         - [`is_decimal_like_type`][typing_slop.is_python_type.is_decimal_like_type]
         - [`is_decimal_type`][typing_slop.is_python_type.is_decimal_type]
+        - [`is_fraction_type`][typing_slop.is_python_type.is_fraction_type]
         - [`is_int_type`][typing_slop.is_python_type.is_int_type]
         - [`is_numeric_type`][typing_slop.is_python_type.is_numeric_type]
 
@@ -681,6 +685,41 @@ def is_float_type(python_type: TypeForm[object]) -> bool:
     """
     _LOG.debug("is_float_type called.", extra={"python_type": python_type})
     return python_type is float
+
+
+def is_fraction_type(python_type: TypeForm[object]) -> bool:
+    """Return True when python_type is Fraction or a Fraction subclass.
+
+    Args:
+        python_type: An already-unwrapped type expression, such as float or list[str], rather than an instance.
+
+    Returns:
+        True when python_type is Fraction or a Fraction subclass; otherwise False.
+
+    See Also:
+        - [`is_complex_type`][typing_slop.is_python_type.is_complex_type]
+        - [`is_decimal_like_type`][typing_slop.is_python_type.is_decimal_like_type]
+        - [`is_decimal_type`][typing_slop.is_python_type.is_decimal_type]
+        - [`is_float_type`][typing_slop.is_python_type.is_float_type]
+        - [`is_fraction_type_hint`][typing_slop.is_type_hint.is_fraction_type_hint]
+        - [`is_int_type`][typing_slop.is_python_type.is_int_type]
+        - [`is_numeric_type`][typing_slop.is_python_type.is_numeric_type]
+
+    Examples:
+        >>> from fractions import Fraction
+        >>> from typing_slop import is_python_type
+
+        >>> is_python_type.is_fraction_type(Fraction)
+        True
+
+        >>> is_python_type.is_fraction_type(float)
+        False
+
+        >>> is_python_type.is_fraction_type(Fraction | None)  # still wrapped; use is_fraction_type_hint
+        False
+    """
+    _LOG.debug("is_fraction_type called.", extra={"python_type": python_type})
+    return _safe_issubclass(python_type, Fraction)
 
 
 def is_frozenset_type(python_type: TypeForm[object]) -> bool:
@@ -740,6 +779,7 @@ def is_int_type(python_type: TypeForm[object]) -> bool:
         - [`is_decimal_like_type`][typing_slop.is_python_type.is_decimal_like_type]
         - [`is_decimal_type`][typing_slop.is_python_type.is_decimal_type]
         - [`is_float_type`][typing_slop.is_python_type.is_float_type]
+        - [`is_fraction_type`][typing_slop.is_python_type.is_fraction_type]
         - [`is_numeric_type`][typing_slop.is_python_type.is_numeric_type]
 
     Examples:
@@ -1172,6 +1212,35 @@ def is_model_type(python_type: TypeForm[object]) -> bool:
     return result
 
 
+def is_none_type(python_type: TypeForm[object]) -> bool:
+    """Return True when python_type is type(None) (NoneType).
+
+    Args:
+        python_type: An already-unwrapped type expression, such as float or list[str], rather than an instance.
+
+    Returns:
+        True when python_type is type(None); otherwise False.
+
+    See Also:
+        - [`is_none_type_hint`][typing_slop.is_type_hint.is_none_type_hint]
+        - [`is_nullable_type_hint`][typing_slop.is_type_hint.is_nullable_type_hint]
+
+    Examples:
+        >>> from typing_slop import is_python_type
+
+        >>> is_python_type.is_none_type(type(None))
+        True
+
+        >>> is_python_type.is_none_type(None)
+        False
+
+        >>> is_python_type.is_none_type(int | None)  # still wrapped; use is_none_type_hint
+        False
+    """
+    _LOG.debug("is_none_type called.", extra={"python_type": python_type})
+    return python_type is type(None)
+
+
 def is_numeric_type(python_type: TypeForm[object]) -> bool:
     """Return True when python_type is a supported numeric scalar.
 
@@ -1187,6 +1256,7 @@ def is_numeric_type(python_type: TypeForm[object]) -> bool:
         - [`is_decimal_like_type`][typing_slop.is_python_type.is_decimal_like_type]
         - [`is_decimal_type`][typing_slop.is_python_type.is_decimal_type]
         - [`is_float_type`][typing_slop.is_python_type.is_float_type]
+        - [`is_fraction_type`][typing_slop.is_python_type.is_fraction_type]
         - [`is_int_type`][typing_slop.is_python_type.is_int_type]
 
     Examples:

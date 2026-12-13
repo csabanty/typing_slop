@@ -135,6 +135,8 @@ from typing_slop_fixtures.fixture_types import (
     SupportedInheritedTypedDict,
     SupportedNestedModel,
     SupportedNewType,
+    SupportedNullableAlias,
+    SupportedNullableEnum,
     SupportedPydanticDataclass,
     SupportedScoreMap,
     SupportedSelfModel,
@@ -268,6 +270,9 @@ class SupportedTypesModel(BaseModel):
     non_positive_int: NonPositiveInt
     none_value: None
     # Keep Optional/Union on the model so runtime hints stay on typing.* forms; dataclass uses PEP 604.
+    nullable_alias: SupportedNullableAlias
+    nullable_enum: SupportedNullableEnum
+    nullable_literal: Literal[1, None]  # noqa: PYI061 - intentionally covering nullable literal choices
     optional_int: Optional[int]  # noqa: UP045 (intentionally cover legacy Optional)
     ordered_dict: OrderedDict[str, int]
     past_date: PastDate

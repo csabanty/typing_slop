@@ -115,7 +115,7 @@ def test_render_supported_types_documentation_expected_classifications() -> None
         (
             "<tr><td>Optional Int</td><td><code>optional_int</code></td>"
             "<td><code>typing.Optional[int]</code></td><td><code>int</code></td>"
-            "<td>int, numeric</td></tr>"
+            "<td>int, nullable, numeric</td></tr>"
         ),
         (
             "<tr><td>Typed Dict</td><td><code>typed_dict</code></td>"

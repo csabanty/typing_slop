@@ -31,6 +31,7 @@ class SupportedTypeCase:
     is_dict: bool = False
     is_enum: bool = False
     is_float: bool = False
+    is_fraction: bool = False
     is_frozenset: bool = False
     is_int: bool = False
     is_ip_address: bool = False
@@ -41,6 +42,8 @@ class SupportedTypeCase:
     is_list_like: bool = False
     is_literal: bool = False
     is_mapping: bool = False
+    is_none: bool = False
+    is_nullable: bool = False
     is_numeric: bool = False
     is_optional: bool = False
     is_path: bool = False

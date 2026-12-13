@@ -430,6 +430,7 @@ def unwrap_type_hint(type_hint: TypeForm[object]) -> TypeForm[object]:
             All remaining union members are preserved. Containers and non-optional unions are returned intact.
 
     See Also:
+        - [`unwrap_type_hint_wrappers`][typing_slop.get_type_hint.unwrap_type_hint_wrappers]
         - [`unwrap_type_hints`][typing_slop.get_type_hint.unwrap_type_hints]
 
     Examples:
@@ -584,6 +585,78 @@ def unwrap_type_hint(type_hint: TypeForm[object]) -> TypeForm[object]:
         return unwrapped_type_hint
 
 
+def unwrap_type_hint_wrappers(
+    type_hint: TypeForm[object], *, preserve_annotations: bool = False
+) -> TypeForm[object]:
+    """Peel aliases, requiredness, and metadata without removing nullable union members.
+
+    Unlike unwrap_type_hint, this helper keeps None in unions so callers can inspect value nullability before converting a type.
+    Container element hints and union member hints are returned unchanged.
+
+    Args:
+        type_hint: The type hint to unwrap.
+        preserve_annotations: Stop at Annotated so callers can inspect its metadata.
+
+    Returns:
+        TypeForm[object]: The value hint after removing outer wrappers. An Annotated
+            hint is returned intact when preserve_annotations is True, including
+            any wrappers inside that Annotated hint. Union members and container
+            arguments are never traversed. Unrecognized hints are returned unchanged.
+
+    Raises:
+        TypeError: If outer aliases form a recursive cycle.
+        NameError: If a native type alias contains an unresolved name.
+
+    See Also:
+        - [`unwrap_type_hint`][typing_slop.get_type_hint.unwrap_type_hint]
+        - [`unwrap_type_hints`][typing_slop.get_type_hint.unwrap_type_hints]
+
+    Examples:
+        >>> from typing import Annotated, NewType
+        >>> from typing_extensions import NotRequired
+        >>> from typing_slop.get_type_hint import unwrap_type_hint_wrappers
+
+        >>> unwrap_type_hint_wrappers(NotRequired[int | None]) == int | None
+        True
+
+        >>> unwrap_type_hint_wrappers(NewType("UserId", int)) is int
+        True
+
+        >>> unwrap_type_hint_wrappers(Annotated[str, 'label']) is str
+        True
+
+        >>> unwrap_type_hint_wrappers(
+        ...     NotRequired[Annotated[str, 'label']], preserve_annotations=True
+        ... ) == Annotated[str, 'label']
+        True
+    """
+    _LOG.debug(
+        "unwrap_type_hint_wrappers called.",
+        extra={"type_hint": type_hint, "preserve_annotations": preserve_annotations},
+    )
+    seen_aliases: set[TypeAliasType] = set()
+    while True:
+        if isinstance(cast(object, type_hint), NewType):
+            # NewType exposes its value hint through __supertype__, rather than get_args.
+            type_hint = cast(TypeForm[object], cast(NewType, type_hint).__supertype__)
+
+        elif isinstance(cast(object, type_hint), types.TYPING_SLOP_TYPE_ALIAS_TYPES):
+            alias = cast(TypeAliasType, type_hint)
+            if alias in seen_aliases:
+                raise TypeError(f"Cannot unwrap recursive type alias {alias!r}.")
+
+            seen_aliases.add(alias)
+            type_hint = alias.__value__
+
+        elif get_origin(type_hint) in (Required, NotRequired) or (
+            get_origin(type_hint) is Annotated and not preserve_annotations
+        ):
+            type_hint = get_args(type_hint)[0]
+
+        else:
+            return type_hint
+
+
 def unwrap_type_hints(type_hint: TypeForm[object]) -> tuple[TypeForm[object], ...]:
     """Get the unwrapped choices, e.g. `int | str | None` becomes `(int, str)`.
 
@@ -594,6 +667,7 @@ def unwrap_type_hints(type_hint: TypeForm[object]) -> tuple[TypeForm[object], ..
         tuple[TypeForm[object], ...]: The possible types in their original order.
 
     See Also:
+        - [`unwrap_type_hint_wrappers`][typing_slop.get_type_hint.unwrap_type_hint_wrappers]
         - [`unwrap_type_hint`][typing_slop.get_type_hint.unwrap_type_hint]
 
     Examples:
