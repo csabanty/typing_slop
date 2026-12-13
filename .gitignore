@@ -52,4 +52,4 @@ site/
 
 # Local configuration
 .env
-.agents/.tmp/
+.agent-tmp/

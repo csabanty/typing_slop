@@ -55,8 +55,8 @@ def render_supported_types_documentation(
         cells = (
             escape(case.label),
             f"<code>{escape(case.field_name)}</code>",
-            f"<code>{escape(case.type_name if case.type_name is not None else _documentation_type_label(case.python_type))}</code>",
-            f"<code>{escape(case.unwrapped_type_name if case.unwrapped_type_name is not None else _documentation_type_label(case.unwrapped_type))}</code>",
+            f"<code>{escape(_documentation_type_label(case.python_type) if case.type_name is None else case.type_name)}</code>",
+            f"<code>{escape(_documentation_type_label(case.unwrapped_type) if case.unwrapped_type_name is None else case.unwrapped_type_name)}</code>",
             escape(matches) if matches else "None",
         )
         rows.append(

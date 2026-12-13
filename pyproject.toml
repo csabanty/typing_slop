@@ -259,6 +259,15 @@ ignore = [
   "TRY300",
 ]
 
+[tool.ruff.lint.isort]
+# Enables postponed evaluation of type annotations:
+# - Annotations are stored as strings instead of being evaluated at runtime
+# - Avoids NameError / forward reference issues (no need to define types beforehand)
+# - Reduces import-time overhead from evaluating complex type hints
+# - Required for modern typing syntax (e.g. X | None) on older Python versions
+required-imports = ["from __future__ import annotations"]
+known-first-party = ["typing_slop"]
+
 [tool.ruff.lint.pydocstyle]
 # Adding this convention explicitly fixes these warnings:
 #
@@ -270,14 +279,11 @@ ignore = [
 # "The Google convention includes all D errors apart from: D203, D204, D213, D215, D400, D401, D404, D406, D407,
 convention = "google"
 
-[tool.ruff.lint.isort]
-# Enables postponed evaluation of type annotations:
-# - Annotations are stored as strings instead of being evaluated at runtime
-# - Avoids NameError / forward reference issues (no need to define types beforehand)
-# - Reduces import-time overhead from evaluating complex type hints
-# - Required for modern typing syntax (e.g. X | None) on older Python versions
-required-imports = ["from __future__ import annotations"]
-known-first-party = ["typing_slop"]
+[tool.ruff.lint.pylint]
+# PLR0913 Too many arguments in function definition (# > 5)
+# increase this from 5 to 10
+# more args can sometimes be more practical/readable than creating extra DTOs or splitting to meet this rule
+max-args = 10
 
 [tool.bandit]
 exclude_dirs = ["tests", "build"]

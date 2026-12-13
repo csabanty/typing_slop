@@ -3,6 +3,7 @@
 The built-in source display is a large accordion, so it is disabled in the site configuration.
 This override changes only the heading block: super() preserves the native module name, labels, and heading behavior.
 A code icon inside the heading links root packages to their __init__.py file using the configured repository URL.
+Per-module pages already have source icons in their generated headings; their headings are not rendered here.
 The shared stylesheet controls the icon's subdued color, size, and hover/focus appearance.
 -#}
 {% extends "_base/module.html.jinja" %}

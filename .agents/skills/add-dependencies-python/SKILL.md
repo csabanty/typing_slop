@@ -25,10 +25,11 @@ Delegate dependency changes and validation to a subagent when available.
     Follow existing ordering and optional dependency patterns. Keep development tools out of published runtime
     requirements.
 1. Run `uv lock`, then `uv sync --locked`. Do not edit the lockfile by hand or upgrade unrelated dependencies.
-1. Use [run-tests-python](../run-tests-python/SKILL.md) for affected tests, including the lowest and highest dependency
-    sessions. Check the supported Python matrix when dependency Python requirements change.
+1. Use [run-tests-python](../run-tests-python/SKILL.md) for affected tests. When dependency ranges change, also run
+    `tests_lowest_deps` and `tests_highest_deps`. Check the supported Python matrix when dependency Python requirements
+    change.
 1. Run `bash .agents/run_validation.sh . .venv/bin/pre-commit run --files pyproject.toml uv.lock` and include any other
-    changed files. Successful logs are deleted automatically; inspect relevant excerpts from the reported
-    `.agents/.tmp/` log on failure and delete it once done.
+    changed files. Successful logs are deleted automatically; inspect relevant excerpts from the reported `.agent-tmp/`
+    log on failure and delete it once done.
 1. Document user-visible compatibility changes following existing changelog entries. Report changed ranges, validation,
     and blockers.

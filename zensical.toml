@@ -40,13 +40,15 @@ paths = ["src"]
 # Give parameter and return descriptions room without wide tables.
 docstring_section_style = "list"
 docstring_style = "google"
-# Keep normal private-member filtering and omit the redundant export tuple.
-filters = ["!^_[^_]", "!^__all__$"]
+# Hide private/protected members and dunders.
+filters = ["!^_"]
 # Package headings use this repository to link to their __init__.py source.
 extra = { source_repository = "https://github.com/csabanty/typing_slop" }
-# Inject Pydantic Field() name/type/description/default into Attributes sections.
+# Inject Pydantic Field() name/type/description/default into Attributes sections,
+# then append Field(examples=...) onto those descriptions.
 extensions = [
   { griffe_fieldz = { add_fields_to = "docstring-attributes", remove_fields_from_members = true, strip_annotated = true } },
+  "docs/_griffe_extensions/pydantic_field_examples.py:PydanticFieldExamplesExtension",
 ]
 # Separate attributes, classes, functions, and modules into readable groups.
 group_by_category = true
@@ -93,7 +95,7 @@ show_signature_annotations = true
 show_signature_type_parameters = true
 # Module headings link to their source files without inline source accordions.
 show_source = false
-# Only render modules listed in docs/api.md; do not recursively pull in private internals.
+# Keep module references on their own pages; do not recursively pull in private internals.
 show_submodules = false
 # Show object-kind labels in headings.
 show_symbol_type_heading = true

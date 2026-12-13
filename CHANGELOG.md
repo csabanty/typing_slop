@@ -20,6 +20,10 @@ All notable changes follow Keep a Changelog and Semantic Versioning.
 - `is_type_hint.is_nullable_type_hint` to detect outer nullable values, including Any, literals, enums, and wrapped
     unions.
 
+### Changed
+
+- Improved documentation, agent rules, and pre-commit configuration.
+
 ## [1.0.1] - 2026-12-09
 
 ### Changed

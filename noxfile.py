@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 import os
 import shutil
-import subprocess  # nosec B404
+import subprocess  # nosec B404 - no security risk since it only runs trusted uv CLI calls with fixed argv
 import traceback
 from pathlib import Path
 
@@ -82,14 +82,20 @@ def _remove_dist_directory(session: nox.Session) -> None:
 
 
 def _run_pytest(session: nox.Session) -> None:
-    """Run the unit test suite with branch coverage."""
-    session.run(
-        "pytest",
-        "--cov",
-        "--cov-branch",
-        "--cov-report=term-missing",
-        *session.posargs,
-    )
+    """Run the unit test suite.
+
+    Full-suite runs (no posargs) collect branch coverage and enforce fail_under.
+    Targeted posargs runs skip coverage so a single file cannot trip the global gate.
+    """
+    pytest_args = list(session.posargs)
+    if not pytest_args:
+        pytest_args = [
+            "--cov",
+            "--cov-branch",
+            "--cov-report=term-missing",
+        ]
+
+    session.run("pytest", *pytest_args)
 
 
 def _warn_stale_python(session: nox.Session) -> None:
@@ -102,10 +108,11 @@ def _warn_stale_python(session: nox.Session) -> None:
             silent=True,
         )
         if not isinstance(current, str):
-            # Keep the raise inline; an inner helper would only move this one-liner.
-            raise TypeError(  # noqa: TRY301
-                f"Expected python -c stdout as str, got {type(current)!r}"
+            session.warn(
+                "Failed to check whether the session Python patch is stale: "
+                f"expected python -c stdout as str, got {type(current)!r}"
             )
+            return
 
         current = current.strip()
         minor = ".".join(current.split(".")[:2])
@@ -155,8 +162,18 @@ def tests(session: nox.Session) -> None:
     _run_pytest(session)
 
     # Publish one representative report; dependency compatibility sessions must not overwrite it.
-    if session.python == _PYTHON_NEWEST:
+    # Skip when posargs select a subset: those runs do not collect coverage.
+    if session.python == _PYTHON_NEWEST and not session.posargs:
         session.run("coverage", "json", "-o", "coverage.json")
+
+
+# Agent/local fast path: tracks _PYTHON_NEWEST so skill docs never hardcode a version.
+# Not listed in nox.options.sessions; full `nox` / CI keep using the matrix `tests` session.
+@nox.session(python=_PYTHON_NEWEST)
+def tests_newest(session: nox.Session) -> None:
+    """Run tests on the newest supported Python only."""
+    _install_project_with_dev(session)
+    _run_pytest(session)
 
 
 @nox.session(python=_PYTHON_OLDEST)
