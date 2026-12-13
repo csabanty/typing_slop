@@ -18,7 +18,7 @@ from collections.abc import (
 from dataclasses import fields as dataclass_fields
 from datetime import date, datetime
 from decimal import Decimal
-from typing import Annotated, Any, Literal, Optional, Union, cast
+from typing import Annotated, Any, ForwardRef, Literal, Optional, Union, cast
 
 import pytest
 from pydantic import BaseModel, BeforeValidator, ConfigDict, Field
@@ -30,7 +30,7 @@ if sys.version_info >= (3, 15):
 else:
     from typing_extensions import TypeForm
 
-from typing_slop import get_type_hint, types
+from typing_slop import get_type_hint, is_type_hint, types
 from typing_slop_fixtures import (
     SUPPORTED_ARBITRARY_TYPE_CASES,
     SUPPORTED_DATACLASS_TYPE_CASES,
@@ -634,46 +634,6 @@ def test_get_type_hint_metadata_type_alias(
     )
 
 
-@pytest.mark.parametrize(
-    ("type_hint", "expected"),
-    (
-        (AdvancedAnnotatedAlias, str),
-        (AdvancedChainedAlias, str),
-        (AdvancedMappingAlias, dict[str, float]),
-        (AdvancedOptionalAlias, int),
-        (AdvancedUnionAlias, int | str),
-        (Annotated[AdvancedAnnotatedAlias | None, "outer"], str),
-        (list[AdvancedAnnotatedAlias], list[AdvancedAnnotatedAlias]),
-    ),
-)
-def test_unwrap_type_hint_type_alias(
-    type_hint: TypeForm[object], expected: TypeForm[object]
-) -> None:
-    """Unwrap named aliases and nullable wrappers without descending into collections."""
-    assert get_type_hint.unwrap_type_hint(type_hint) == expected
-
-
-@pytest.mark.skipif(sys.version_info < (3, 12), reason="PEP 695 requires Python 3.12.")
-def test_unwrap_type_hint_type_alias_pep695() -> None:
-    """Native type statements retain constraints and mapping arguments through alias chains."""
-    namespace: dict[str, Any] = {"Annotated": Annotated, "Field": Field}
-    # Compile native syntax only on supported interpreters to retain the library's Python 3.10 tests.
-    exec(  # noqa: S102 - trusted inline fixture source for PEP 695 aliases
-        "type UserId = Annotated[str, Field(min_length=1)]\n"
-        "type ScoreMap = dict[str, float]\n"
-        "type OptionalUserId = UserId | None\n",
-        namespace,
-    )
-
-    assert get_type_hint.unwrap_type_hint(namespace["UserId"]) is str
-    assert get_type_hint.unwrap_type_hint(namespace["ScoreMap"]) == dict[str, float]
-    assert get_type_hint.unwrap_type_hint(namespace["OptionalUserId"]) is str
-    metadata = get_type_hint.get_type_hint_metadata(namespace["OptionalUserId"])
-    assert len(metadata) == 1
-    assert isinstance(metadata[0], FieldInfo)
-    assert metadata[0].metadata == Field(min_length=1).metadata
-
-
 def test_require_unique_supported_type_field_names_rejects_duplicates() -> None:
     """require_unique_supported_type_field_names should raise on duplicate field names."""
     with pytest.raises(
@@ -939,6 +899,46 @@ def test_unwrap_type_hint_supported_registry(case: SupportedTypeCase) -> None:
     assert get_type_hint.unwrap_type_hint(case.python_type) == case.unwrapped_type
 
 
+@pytest.mark.parametrize(
+    ("type_hint", "expected"),
+    (
+        (AdvancedAnnotatedAlias, str),
+        (AdvancedChainedAlias, str),
+        (AdvancedMappingAlias, dict[str, float]),
+        (AdvancedOptionalAlias, int),
+        (AdvancedUnionAlias, int | str),
+        (Annotated[AdvancedAnnotatedAlias | None, "outer"], str),
+        (list[AdvancedAnnotatedAlias], list[AdvancedAnnotatedAlias]),
+    ),
+)
+def test_unwrap_type_hint_type_alias(
+    type_hint: TypeForm[object], expected: TypeForm[object]
+) -> None:
+    """Unwrap named aliases and nullable wrappers without descending into collections."""
+    assert get_type_hint.unwrap_type_hint(type_hint) == expected
+
+
+@pytest.mark.skipif(sys.version_info < (3, 12), reason="PEP 695 requires Python 3.12.")
+def test_unwrap_type_hint_type_alias_pep695() -> None:
+    """Native type statements retain constraints and mapping arguments through alias chains."""
+    namespace: dict[str, Any] = {"Annotated": Annotated, "Field": Field}
+    # Compile native syntax only on supported interpreters to retain the library's Python 3.10 tests.
+    exec(  # noqa: S102 - trusted inline fixture source for PEP 695 aliases
+        "type UserId = Annotated[str, Field(min_length=1)]\n"
+        "type ScoreMap = dict[str, float]\n"
+        "type OptionalUserId = UserId | None\n",
+        namespace,
+    )
+
+    assert get_type_hint.unwrap_type_hint(namespace["UserId"]) is str
+    assert get_type_hint.unwrap_type_hint(namespace["ScoreMap"]) == dict[str, float]
+    assert get_type_hint.unwrap_type_hint(namespace["OptionalUserId"]) is str
+    metadata = get_type_hint.get_type_hint_metadata(namespace["OptionalUserId"])
+    assert len(metadata) == 1
+    assert isinstance(metadata[0], FieldInfo)
+    assert metadata[0].metadata == Field(min_length=1).metadata
+
+
 def test_unwrap_type_hint_type_alias_recursive() -> None:
     """An alias pointing back to itself raises an explicit error instead of looping."""
     if sys.version_info >= (3, 12):
@@ -958,6 +958,107 @@ def test_unwrap_type_hint_type_alias_recursive() -> None:
         TypeError, match=r"^Cannot unwrap recursive type alias RecursiveAlias\.$"
     ):
         get_type_hint.unwrap_type_hint(cast(TypeForm[object], RecursiveAlias))
+
+
+@pytest.mark.parametrize("preserve_annotations", (False, True))
+@pytest.mark.parametrize(
+    ("type_hint", "expected"),
+    (
+        ("UnresolvedType", "UnresolvedType"),
+        (ForwardRef("UnresolvedType"), ForwardRef("UnresolvedType")),
+        (AdvancedChainedAlias, Annotated[str, "alias-metadata"]),
+        (AdvancedMappingAlias, dict[str, float]),
+        (AdvancedOptionalAlias, int | None),
+        (AdvancedUnionAlias, int | str | None),
+        (Annotated[int | None, "outer"], Annotated[int | None, "outer"]),
+        (Any, Any),
+        (Literal[1, 2], Literal[1, 2]),
+        (None, None),
+        (NotRequired[Annotated[str, "label"]], Annotated[str, "label"]),
+        (NotRequired[int | None], int | None),
+        (Required[int | None], int | None),
+        (SupportedNewType, int),
+        (int, int),
+        (int | None, int | None),
+        (list[AdvancedOptionalAlias], list[AdvancedOptionalAlias]),
+        (list[Annotated[int | None, "inner"]], list[Annotated[int | None, "inner"]]),
+    ),
+)
+def test_unwrap_type_hint_wrappers(
+    type_hint: TypeForm[object],
+    expected: TypeForm[object],
+    *,
+    preserve_annotations: bool,
+) -> None:
+    """Peel only outer wrappers and retain null branches, containers, and their metadata."""
+    if not preserve_annotations and typing.get_origin(expected) is Annotated:
+        expected = typing.get_args(expected)[0]
+
+    assert (
+        get_type_hint.unwrap_type_hint_wrappers(
+            type_hint, preserve_annotations=preserve_annotations
+        )
+        == expected
+    )
+
+
+@pytest.mark.skipif(sys.version_info < (3, 12), reason="PEP 695 requires Python 3.12.")
+def test_unwrap_type_hint_wrappers_pep695() -> None:
+    """Native aliases peel through chains while nullable union members remain intact."""
+    namespace: dict[str, Any] = {"Annotated": Annotated}
+    exec(  # noqa: S102 - trusted inline fixture source for PEP 695 aliases
+        "type Nullable = int | None\n"
+        "type Labeled = Annotated[Nullable, 'label']\n"
+        "type Chained = Labeled\n",
+        namespace,
+    )
+
+    assert get_type_hint.unwrap_type_hint_wrappers(namespace["Nullable"]) == int | None
+    assert get_type_hint.unwrap_type_hint_wrappers(namespace["Chained"]) == int | None
+    preserved = get_type_hint.unwrap_type_hint_wrappers(
+        namespace["Chained"], preserve_annotations=True
+    )
+    assert typing.get_origin(preserved) is Annotated
+    assert typing.get_args(preserved) == (namespace["Nullable"], "label")
+    assert is_type_hint.is_nullable_type_hint(namespace["Chained"]) is True
+
+
+@pytest.mark.parametrize("preserve_annotations", (False, True))
+def test_unwrap_type_hint_wrappers_preserves_union_members(
+    *, preserve_annotations: bool
+) -> None:
+    """Union members retain annotations and aliases even when outer wrappers are removed."""
+    union_hint = Annotated[str, "member"] | AdvancedOptionalAlias | None
+
+    assert (
+        get_type_hint.unwrap_type_hint_wrappers(
+            cast(TypeForm[object], Required[union_hint]),
+            preserve_annotations=preserve_annotations,
+        )
+        == union_hint
+    )
+
+
+@pytest.mark.parametrize("preserve_annotations", (False, True))
+def test_unwrap_type_hint_wrappers_recursive(*, preserve_annotations: bool) -> None:
+    """Direct alias cycles fail explicitly for both metadata preservation modes."""
+    if sys.version_info >= (3, 12):
+        namespace: dict[str, Any] = {}
+        exec(  # noqa: S102 - trusted inline fixture source for recursive PEP 695 alias
+            "type RecursiveAlias = RecursiveAlias", namespace
+        )
+        RecursiveAlias = namespace["RecursiveAlias"]  # noqa: N806 - mirrors the type alias name under test
+    else:
+        RecursiveAlias = TypeAliasType("RecursiveAlias", int)  # noqa: N806 - mirrors the type alias name under test
+        RecursiveAlias.__dict__["__value__"] = RecursiveAlias
+
+    with pytest.raises(
+        TypeError, match=r"^Cannot unwrap recursive type alias RecursiveAlias\.$"
+    ):
+        get_type_hint.unwrap_type_hint_wrappers(
+            cast(TypeForm[object], RecursiveAlias),
+            preserve_annotations=preserve_annotations,
+        )
 
 
 @pytest.mark.parametrize(

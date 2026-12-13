@@ -17,11 +17,58 @@ from typing_slop_fixtures import (
     SupportedExampleIntEnum,
     SupportedMixedEnum,
 )
+from typing_slop_fixtures.fixture_types import SupportedScalarValueEnum
 
 if sys.version_info >= (3, 15):
     from typing import TypeForm
 else:
     from typing_extensions import TypeForm
+
+
+@pytest.mark.parametrize(
+    ("member_name", "expected"),
+    (
+        ("BOOL", True),
+        ("DISPLAY", "display"),
+        ("EMPTY_DISPLAY", ""),
+        ("FLOAT", 1.25),
+        ("INT", 2),
+        ("STR", "text"),
+    ),
+)
+def test_get_enum_member_scalar_value(member_name: str, expected: object) -> None:
+    """Preserve scalar values and their exact types, including bool before int."""
+    member = SupportedScalarValueEnum[member_name]
+
+    value = get_type_value.get_enum_member_scalar_value(member)
+
+    assert value == expected
+    assert type(value) is type(expected)
+
+
+@pytest.mark.parametrize(
+    "bad_input", (1, "value", None, [], Enum, SupportedExampleEnum)
+)
+def test_get_enum_member_scalar_value_invalid(bad_input: Any) -> None:
+    """Scalar extraction requires a member rather than an enum class or raw value."""
+    with pytest.raises(TypeError) as exc_info:
+        get_type_value.get_enum_member_scalar_value(bad_input)
+
+    assert str(exc_info.value) == f"Expected an Enum member, got {bad_input!r}."
+
+
+@pytest.mark.parametrize("member_name", ("BYTES", "INVALID_DISPLAY", "NONE", "TUPLE"))
+def test_get_enum_member_scalar_value_unsupported(member_name: str) -> None:
+    """Unsupported values fail explicitly rather than being coerced to strings."""
+    member = SupportedScalarValueEnum[member_name]
+
+    with pytest.raises(TypeError) as exc_info:
+        get_type_value.get_enum_member_scalar_value(member)
+
+    assert str(exc_info.value) == (
+        f"Enum member {member!r} value {member.value!r} is not a str, bool, int, or float "
+        "and has no display_name string."
+    )
 
 
 @pytest.mark.parametrize(

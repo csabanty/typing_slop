@@ -24,8 +24,8 @@
 ## Validating Your Work
 
 - Do not write output or temporary commands to `/tmp` or anywhere else outside the workspace. Instead, read, write, and
-    delete from `$REPO_ROOT/.agents/.tmp/` to keep activity limited to the workspace.
-- Delete any temporary files or failed validation logs in `$PROJECT_ROOT/.agents/.tmp/` once you are done with them.
+    delete from `$REPO_ROOT/.agent-tmp/` to keep activity limited to the workspace.
+- Delete any temporary files or failed validation logs in `$REPO_ROOT/.agent-tmp/` once you are done with them.
 
 ## Validating Your Work: Test Coverage
 
@@ -51,6 +51,9 @@
 
 ## Validating Your Work: Command Approvals
 
+- Creating, reading, and deleting task-generated temporary files and validation logs in `$REPO_ROOT/.agent-tmp/` are
+    already authorized, including cleanup with `rm` using explicit file paths. Do not request confirmation for this
+    cleanup. Preserve unrelated files and do not recursively delete the temporary directory.
 - Keep the testing skills' commands and filters, passing their working directory as the runner's first argument. For
     example: `bash .agents/run_validation.sh . some_command`.
 - Scoped approvals for the runner live in `.codex/rules/test-commands.rules`, `.claude/settings.json`,

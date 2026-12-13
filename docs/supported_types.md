@@ -27,7 +27,7 @@ are covered by tests, with their expected classifications shown below.
 <td><code>any_value</code></td>
 <td><code>typing.Any</code></td>
 <td><code>typing.Any</code></td>
-<td>any</td>
+<td>any, nullable</td>
 </tr>
 <tr>
 <td>Bool</td>
@@ -56,6 +56,20 @@ are covered by tests, with their expected classifications shown below.
 <td><code>complex</code></td>
 <td><code>complex</code></td>
 <td>complex, numeric</td>
+</tr>
+<tr>
+<td>Computed Integer Field</td>
+<td><code>computed_int</code></td>
+<td><code>int</code></td>
+<td><code>int</code></td>
+<td>int, numeric</td>
+</tr>
+<tr>
+<td>Computed String Field</td>
+<td><code>computed_str</code></td>
+<td><code>str</code></td>
+<td><code>str</code></td>
+<td>collection, iterable, sequence, str</td>
 </tr>
 <tr>
 <td>Custom Class</td>
@@ -139,7 +153,7 @@ are covered by tests, with their expected classifications shown below.
 <td><code>fraction_value</code></td>
 <td><code>fractions.Fraction</code></td>
 <td><code>fractions.Fraction</code></td>
-<td>decimal like, numeric</td>
+<td>decimal like, fraction, numeric</td>
 </tr>
 <tr>
 <td>Frozen Set</td>
@@ -286,14 +300,35 @@ are covered by tests, with their expected classifications shown below.
 <td><code>none_value</code></td>
 <td><code>NoneType</code></td>
 <td><code>NoneType</code></td>
-<td>None</td>
+<td>none, nullable</td>
+</tr>
+<tr>
+<td>Nullable Enum</td>
+<td><code>nullable_enum</code></td>
+<td><code>enum.Enum (None-valued member)</code></td>
+<td><code>enum.Enum (None-valued member)</code></td>
+<td>enum, nullable</td>
+</tr>
+<tr>
+<td>Nullable Literal</td>
+<td><code>nullable_literal</code></td>
+<td><code>typing.Literal[1, None]</code></td>
+<td><code>typing.Literal[1, None]</code></td>
+<td>literal, nullable</td>
+</tr>
+<tr>
+<td>Nullable Type Alias</td>
+<td><code>nullable_alias</code></td>
+<td><code>TypeAliasType(&#x27;Nullable&#x27;, int | None)</code></td>
+<td><code>int</code></td>
+<td>int, nullable, numeric</td>
 </tr>
 <tr>
 <td>Optional Int</td>
 <td><code>optional_int</code></td>
 <td><code>typing.Optional[int]</code></td>
 <td><code>int</code></td>
-<td>int, numeric</td>
+<td>int, nullable, numeric</td>
 </tr>
 <tr>
 <td>Ordered Dict</td>
@@ -573,7 +608,7 @@ are covered by tests, with their expected classifications shown below.
 <td><code>import_string</code></td>
 <td><code>Annotated[Any, pydantic.ImportString]</code></td>
 <td><code>typing.Any</code></td>
-<td>any</td>
+<td>any, nullable</td>
 </tr>
 <tr>
 <td>Pydantic IPv Any Address</td>
@@ -877,6 +912,13 @@ are covered by tests, with their expected classifications shown below.
 <td>url</td>
 </tr>
 <tr>
+<td>Self Model</td>
+<td><code>self_model</code></td>
+<td><code>pydantic.BaseModel (typing.Self)</code></td>
+<td><code>pydantic.BaseModel (typing.Self)</code></td>
+<td>iterable, pydantic, typing slop model</td>
+</tr>
+<tr>
 <td>Sequence</td>
 <td><code>sequence_value</code></td>
 <td><code>collections.abc.Sequence[str]</code></td>
@@ -947,6 +989,20 @@ are covered by tests, with their expected classifications shown below.
 <td>None</td>
 </tr>
 <tr>
+<td>Type Alias Mapping</td>
+<td><code>type_alias_mapping</code></td>
+<td><code>TypeAliasType(&#x27;ScoreMap&#x27;, dict[str, float])</code></td>
+<td><code>dict[str, float]</code></td>
+<td>collection, dict, iterable, mapping</td>
+</tr>
+<tr>
+<td>Type Alias String</td>
+<td><code>type_alias_str</code></td>
+<td><code>TypeAliasType(&#x27;UserId&#x27;, Annotated[str, Field(min_length=1)])</code></td>
+<td><code>str</code></td>
+<td>collection, iterable, sequence, str</td>
+</tr>
+<tr>
 <td>Type Var</td>
 <td><code>type_var</code></td>
 <td><code>typing.TypeVar</code></td>
@@ -965,7 +1021,7 @@ are covered by tests, with their expected classifications shown below.
 <td><code>typed_dict_annotated</code></td>
 <td><code>typing.Annotated[typing.TypedDict | None, &#x27;typed-dict&#x27;]</code></td>
 <td><code>typing.TypedDict</code></td>
-<td>typed dict, typing slop model</td>
+<td>nullable, typed dict, typing slop model</td>
 </tr>
 <tr>
 <td>Typed Dict Inherited Keys</td>
@@ -991,8 +1047,8 @@ are covered by tests, with their expected classifications shown below.
 <tr>
 <td>Union</td>
 <td><code>union_value</code></td>
-<td><code>typing.Union[int, str]</code></td>
-<td><code>typing.Union[int, str]</code></td>
+<td><code>int | str</code></td>
+<td><code>int | str</code></td>
 <td>union</td>
 </tr>
 <tr>
@@ -1000,7 +1056,7 @@ are covered by tests, with their expected classifications shown below.
 <td><code>union_any</code></td>
 <td><code>typing.Any | int</code></td>
 <td><code>typing.Any | int</code></td>
-<td>union</td>
+<td>nullable, union</td>
 </tr>
 <tr>
 <td>Union Bool Int</td>
@@ -1040,8 +1096,8 @@ are covered by tests, with their expected classifications shown below.
 <tr>
 <td>Union Literal Int</td>
 <td><code>union_literal_int</code></td>
-<td><code>typing.Union[typing.Literal[1, 2], int]</code></td>
-<td><code>typing.Union[typing.Literal[1, 2], int]</code></td>
+<td><code>typing.Literal[1, 2] | int</code></td>
+<td><code>typing.Literal[1, 2] | int</code></td>
 <td>union</td>
 </tr>
 <tr>
@@ -1056,7 +1112,7 @@ are covered by tests, with their expected classifications shown below.
 <td><code>union_optional</code></td>
 <td><code>int | str | None</code></td>
 <td><code>int | str</code></td>
-<td>union</td>
+<td>nullable, union</td>
 </tr>
 <tr>
 <td>Union Secret</td>
@@ -1070,7 +1126,7 @@ are covered by tests, with their expected classifications shown below.
 <td><code>union_wrapped</code></td>
 <td><code>typing.Annotated[int | float | None, &#x27;choices&#x27;]</code></td>
 <td><code>int | float</code></td>
-<td>union</td>
+<td>nullable, union</td>
 </tr>
 <tr>
 <td>UUID</td>

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Log validation output under .agents/.tmp so agents only read it on failure, saving tokens.
+# Log validation output under .agent-tmp so agents only read it on failure, saving tokens.
 # Print status and log path, preserve the exit code, and keep command approvals working without shell redirection.
 # Example: bash .agents/run_validation.sh . uv run nox -s tests -- tests/test_example.py
 # Example: bash .agents/run_validation.sh . .venv/bin/pre-commit run --files README.md
@@ -25,7 +25,8 @@ case "$work_dir" in
 esac
 
 # intentionally write within the workspace to avoid system read access
-log_dir="$repo_root/.agents/.tmp"
+# also some tools consider .agents to be a protected dir. so use a unique dir like .agent-tmp
+log_dir="$repo_root/.agent-tmp"
 mkdir -p "$log_dir"
 timestamp="$(date +%y%m%d_%H%M%S)"
 log_path="$(mktemp "$log_dir/agentv_${timestamp}_XXXXXX")"

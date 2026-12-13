@@ -7,8 +7,9 @@ from collections.abc import Mapping
 from dataclasses import fields
 from datetime import date, datetime
 from decimal import Decimal
+from fractions import Fraction
 from inspect import getmembers, isfunction, signature
-from typing import Annotated, Any, Literal, Optional, Union, cast
+from typing import Annotated, Any, ForwardRef, Literal, Optional, Union, cast
 
 import pytest
 from freezegun import freeze_time
@@ -18,6 +19,8 @@ if sys.version_info >= (3, 15):
     from typing import TypeForm
 else:
     from typing_extensions import TypeForm
+
+from typing_extensions import NotRequired, Required
 
 from typing_slop import is_python_type, is_type_hint
 from typing_slop_fixtures import (
@@ -35,6 +38,7 @@ from typing_slop_fixtures import (
     SupportedStdDataclass,
     SupportedTypeCase,
 )
+from typing_slop_fixtures.fixture_types import SupportedScalarValueEnum
 
 _AnnotatedIntLike = Annotated[int, BeforeValidator(int), Field(ge=0)]
 _AnnotatedIntLikeNullable = Annotated[
@@ -321,6 +325,86 @@ def test_is_date_like_type_hint_supported_registry(case: SupportedTypeCase) -> N
         is_type_hint.is_date_like_type_hint(cast(Any, case.python_type))
         is case.is_date_like
     )
+
+
+@pytest.mark.parametrize(
+    ("type_hint", "expected"),
+    (
+        (Annotated[Fraction | None, "fraction"], True),
+        (Any, False),
+        (Decimal, False),
+        (Fraction, True),
+        (Fraction | None, True),
+        (Fraction | int, False),
+        (None, False),
+        (NotRequired[Fraction], True),
+        (Required[Fraction | None], True),
+        (list[Fraction], False),
+    ),
+)
+def test_is_fraction_type_hint(type_hint: TypeForm[object], *, expected: bool) -> None:
+    """Fraction hints remove metadata and null branches without changing other choices."""
+    assert is_type_hint.is_fraction_type_hint(type_hint) is expected
+
+
+@pytest.mark.parametrize(
+    ("type_hint", "expected"),
+    (
+        (Annotated[type(None), "none"], True),
+        (Any, False),
+        (Literal[None], False),  # noqa: PYI061 - test None-valued Literal independently of NoneType
+        (None, False),
+        (NotRequired[type(None)], True),
+        (Required[type(None)], True),
+        (int | None, False),
+        (object, False),
+        (type(None), True),
+    ),
+)
+def test_is_none_type_hint(type_hint: TypeForm[object], *, expected: bool) -> None:
+    """The NoneType predicate stays distinct from broad value nullability."""
+    assert is_type_hint.is_none_type_hint(type_hint) is expected
+
+
+@pytest.mark.parametrize(
+    ("type_hint", "expected"),
+    (
+        (AdvancedAnnotatedAlias, False),
+        (AdvancedChainedAlias, False),
+        (AdvancedOptionalAlias, True),
+        (AdvancedUnionAlias, True),
+        (ForwardRef("UnresolvedType"), False),
+        ("UnresolvedType", False),
+        (Annotated[int, "member"] | AdvancedOptionalAlias, True),
+        (Annotated[int, "member"] | str, False),
+        (Annotated[NotRequired[int | None], "metadata"], True),
+        (Annotated[Required[int], "metadata"], False),
+        (Annotated[int | None, "metadata"], True),
+        (Any, True),
+        (Literal[None], True),  # noqa: PYI061 - test None-valued Literal nullability
+        (Literal[1, None], True),  # noqa: PYI061 - test nullable Literal choices
+        (Literal[0, False, "None"], False),
+        (None, True),
+        (NotRequired[int], False),
+        (NotRequired[int | None], True),
+        (Required[int], False),
+        (Required[int | None], True),
+        (SupportedExampleEnum, False),
+        (SupportedScalarValueEnum, True),
+        (dict[str, int | None], False),
+        (int, False),
+        (int | Any, True),
+        (int | None, True),
+        (int | str, False),
+        (list[int | None], False),
+        (object, False),
+        (tuple[int | None, ...], False),
+        (type(None), True),
+    ),
+)
+def test_is_nullable_type_hint(type_hint: TypeForm[object], *, expected: bool) -> None:
+    """Value nullability crosses outer wrappers and choices, while key presence stays separate."""
+    assert is_type_hint.is_nullable_type_hint(type_hint) is expected
 
 
 @pytest.mark.parametrize(
@@ -636,6 +720,7 @@ def test_is_type_hint_predicates_supported_registry(
     assert is_type_hint.is_dict_type_hint(hint) is case.is_dict
     assert is_type_hint.is_enum_type_hint(hint) is case.is_enum
     assert is_type_hint.is_float_type_hint(hint) is case.is_float
+    assert is_type_hint.is_fraction_type_hint(hint) is case.is_fraction
     assert is_type_hint.is_frozenset_type_hint(hint) is case.is_frozenset
     assert is_type_hint.is_int_type_hint(hint) is case.is_int
     assert is_type_hint.is_ip_address_type_hint(hint) is case.is_ip_address
@@ -647,6 +732,8 @@ def test_is_type_hint_predicates_supported_registry(
     assert is_type_hint.is_literal_type_hint(hint) is case.is_literal
     assert is_type_hint.is_mapping_type_hint(hint) is case.is_mapping
     assert is_type_hint.is_model_type_hint(hint) is case.is_typing_slop_model
+    assert is_type_hint.is_none_type_hint(hint) is case.is_none
+    assert is_type_hint.is_nullable_type_hint(hint) is case.is_nullable
     assert is_type_hint.is_numeric_type_hint(hint) is case.is_numeric
     assert is_type_hint.is_optional_type_hint(hint) is case.is_optional
     assert is_type_hint.is_path_type_hint(hint) is case.is_path
@@ -661,6 +748,29 @@ def test_is_type_hint_predicates_supported_registry(
     assert is_type_hint.is_typed_dict_type_hint(hint) is case.is_typed_dict
     assert is_type_hint.is_union_type_hint(hint) is case.is_union
     assert is_type_hint.is_url_type_hint(hint) is case.is_url
+
+
+@pytest.mark.parametrize(
+    ("type_hint", "expected"),
+    (
+        (Annotated[SupportedExampleTypedDict | None, "wrapped"], (True, True)),
+        (Any, (False, False)),
+        (RootModel[int], (False, False)),
+        (SupportedExampleTypedDict, (True, True)),
+        (SupportedExampleTypedDict | SupportedStdDataclass, (False, False)),
+        (SupportedExampleTypedDict | int, (False, False)),
+        (SupportedStdDataclass | None, (False, True)),
+        (list[SupportedExampleTypedDict], (False, False)),
+    ),
+)
+def test_is_type_hint_structured_models(
+    type_hint: TypeForm[object], expected: tuple[bool, bool]
+) -> None:
+    """Unwrap optional and Annotated hints while retaining multiple non-null choices as unions."""
+    assert (
+        is_type_hint.is_typed_dict_type_hint(type_hint),
+        is_type_hint.is_model_type_hint(type_hint),
+    ) == expected
 
 
 def test_is_type_hint_supported_registry_predicate_flags() -> None:
@@ -695,29 +805,6 @@ def test_is_type_hint_supported_registry_predicate_flags() -> None:
         flag_name: {getattr(case, flag_name) for case in SUPPORTED_TYPE_CASES}
         for flag_name in sorted(expected_flags)
     } == {flag_name: {False, True} for flag_name in sorted(expected_flags)}
-
-
-@pytest.mark.parametrize(
-    ("type_hint", "expected"),
-    (
-        (Annotated[SupportedExampleTypedDict | None, "wrapped"], (True, True)),
-        (Any, (False, False)),
-        (RootModel[int], (False, False)),
-        (SupportedExampleTypedDict, (True, True)),
-        (SupportedExampleTypedDict | SupportedStdDataclass, (False, False)),
-        (SupportedExampleTypedDict | int, (False, False)),
-        (SupportedStdDataclass | None, (False, True)),
-        (list[SupportedExampleTypedDict], (False, False)),
-    ),
-)
-def test_is_type_hint_structured_models(
-    type_hint: TypeForm[object], expected: tuple[bool, bool]
-) -> None:
-    """Unwrap optional and Annotated hints while retaining multiple non-null choices as unions."""
-    assert (
-        is_type_hint.is_typed_dict_type_hint(type_hint),
-        is_type_hint.is_model_type_hint(type_hint),
-    ) == expected
 
 
 @pytest.mark.parametrize(

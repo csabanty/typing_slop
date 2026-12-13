@@ -151,6 +151,8 @@ from typing_slop_fixtures.fixture_types import (
     SupportedInheritedTypedDict,
     SupportedNestedModel,
     SupportedNewType,
+    SupportedNullableAlias,
+    SupportedNullableEnum,
     SupportedPydanticDataclass,
     SupportedScoreMap,
     SupportedSelfModel,
@@ -224,6 +226,7 @@ SUPPORTED_TYPE_CASES: Final[tuple[SupportedTypeCase, ...]] = (
     SupportedTypeCase(
         field_name="any_value",
         is_any=True,
+        is_nullable=True,
         label="Any",
         python_type=Any,
         unwrapped_type=Any,
@@ -676,6 +679,7 @@ SUPPORTED_TYPE_CASES: Final[tuple[SupportedTypeCase, ...]] = (
     SupportedTypeCase(
         field_name="fraction_value",
         is_decimal_like=True,
+        is_fraction=True,
         is_numeric=True,
         label="Fraction",
         python_type=Fraction,
@@ -753,6 +757,7 @@ SUPPORTED_TYPE_CASES: Final[tuple[SupportedTypeCase, ...]] = (
     SupportedTypeCase(
         field_name="import_string",
         is_any=True,
+        is_nullable=True,
         label="Pydantic Import String",
         python_type=cast(TypeForm[object], IMPORT_STRING_VALUE),
         type_name="Annotated[Any, pydantic.ImportString]",
@@ -1106,14 +1111,49 @@ SUPPORTED_TYPE_CASES: Final[tuple[SupportedTypeCase, ...]] = (
     ),
     SupportedTypeCase(
         field_name="none_value",
+        is_none=True,
+        is_nullable=True,
         label="None",
         python_type=NoneType,
         unwrapped_type=NoneType,
         unwrapped_types=(NoneType,),
     ),
     SupportedTypeCase(
+        field_name="nullable_alias",
+        is_int=True,
+        is_nullable=True,
+        is_numeric=True,
+        is_optional=True,
+        label="Nullable Type Alias",
+        python_type=SupportedNullableAlias,
+        type_name="TypeAliasType('Nullable', int | None)",
+        unwrapped_type=int,
+        unwrapped_types=(int,),
+    ),
+    SupportedTypeCase(
+        field_name="nullable_enum",
+        is_enum=True,
+        is_nullable=True,
+        label="Nullable Enum",
+        python_type=SupportedNullableEnum,
+        type_name="enum.Enum (None-valued member)",
+        unwrapped_type=SupportedNullableEnum,
+        unwrapped_type_name="enum.Enum (None-valued member)",
+        unwrapped_types=(SupportedNullableEnum,),
+    ),
+    SupportedTypeCase(
+        field_name="nullable_literal",
+        is_literal=True,
+        is_nullable=True,
+        label="Nullable Literal",
+        python_type=Literal[1, None],  # noqa: PYI061 - intentionally covering nullable literal choices
+        unwrapped_type=Literal[1, None],  # noqa: PYI061 - null stays a literal choice when unwrapped
+        unwrapped_types=(TypeForm(Literal[1, None]),),  # noqa: PYI061 - null stays a literal choice when unwrapped
+    ),
+    SupportedTypeCase(
         field_name="optional_int",
         is_int=True,
+        is_nullable=True,
         is_numeric=True,
         is_optional=True,
         label="Optional Int",
@@ -1513,6 +1553,7 @@ SUPPORTED_TYPE_CASES: Final[tuple[SupportedTypeCase, ...]] = (
     ),
     SupportedTypeCase(
         field_name="typed_dict_annotated",
+        is_nullable=True,
         is_optional=True,
         is_typed_dict=True,
         is_typing_slop_model=True,
@@ -1561,6 +1602,7 @@ SUPPORTED_TYPE_CASES: Final[tuple[SupportedTypeCase, ...]] = (
     ),
     SupportedTypeCase(
         field_name="union_any",
+        is_nullable=True,
         is_union=True,
         label="Union Any",
         python_type=Any | int,
@@ -1629,6 +1671,7 @@ SUPPORTED_TYPE_CASES: Final[tuple[SupportedTypeCase, ...]] = (
     ),
     SupportedTypeCase(
         field_name="union_optional",
+        is_nullable=True,
         is_optional=True,
         is_union=True,
         label="Union Optional",
@@ -1655,6 +1698,7 @@ SUPPORTED_TYPE_CASES: Final[tuple[SupportedTypeCase, ...]] = (
     ),
     SupportedTypeCase(
         field_name="union_wrapped",
+        is_nullable=True,
         is_optional=True,
         is_union=True,
         label="Union Wrapped",
@@ -1763,6 +1807,7 @@ SUPPORTED_DATACLASS_TYPE_CASES: Final[tuple[SupportedTypeCase, ...]] = (
     SupportedTypeCase(
         field_name="any_value",
         is_any=True,
+        is_nullable=True,
         label="Any",
         python_type=Any,
         unwrapped_type=Any,
@@ -1945,8 +1990,41 @@ SUPPORTED_DATACLASS_TYPE_CASES: Final[tuple[SupportedTypeCase, ...]] = (
         unwrapped_types=(SupportedPydanticDataclass,),
     ),
     SupportedTypeCase(
+        field_name="nullable_alias",
+        is_int=True,
+        is_nullable=True,
+        is_numeric=True,
+        is_optional=True,
+        label="Nullable Type Alias",
+        python_type=SupportedNullableAlias,
+        type_name="TypeAliasType('Nullable', int | None)",
+        unwrapped_type=int,
+        unwrapped_types=(int,),
+    ),
+    SupportedTypeCase(
+        field_name="nullable_enum",
+        is_enum=True,
+        is_nullable=True,
+        label="Nullable Enum",
+        python_type=SupportedNullableEnum,
+        type_name="enum.Enum (None-valued member)",
+        unwrapped_type=SupportedNullableEnum,
+        unwrapped_type_name="enum.Enum (None-valued member)",
+        unwrapped_types=(SupportedNullableEnum,),
+    ),
+    SupportedTypeCase(
+        field_name="nullable_literal",
+        is_literal=True,
+        is_nullable=True,
+        label="Nullable Literal",
+        python_type=Literal[1, None],  # noqa: PYI061 - intentionally covering nullable literal choices
+        unwrapped_type=Literal[1, None],  # noqa: PYI061 - null stays a literal choice when unwrapped
+        unwrapped_types=(TypeForm(Literal[1, None]),),  # noqa: PYI061 - null stays a literal choice when unwrapped
+    ),
+    SupportedTypeCase(
         field_name="optional_int",
         is_int=True,
+        is_nullable=True,
         is_numeric=True,
         is_optional=True,
         label="Optional Int",
@@ -2000,6 +2078,7 @@ SUPPORTED_DATACLASS_TYPE_CASES: Final[tuple[SupportedTypeCase, ...]] = (
     ),
     SupportedTypeCase(
         field_name="union_any",
+        is_nullable=True,
         is_union=True,
         label="Union Any",
         python_type=Any | int,
@@ -2068,6 +2147,7 @@ SUPPORTED_DATACLASS_TYPE_CASES: Final[tuple[SupportedTypeCase, ...]] = (
     ),
     SupportedTypeCase(
         field_name="union_optional",
+        is_nullable=True,
         is_optional=True,
         is_union=True,
         label="Union Optional",
@@ -2085,6 +2165,7 @@ SUPPORTED_DATACLASS_TYPE_CASES: Final[tuple[SupportedTypeCase, ...]] = (
     ),
     SupportedTypeCase(
         field_name="union_wrapped",
+        is_nullable=True,
         is_optional=True,
         is_union=True,
         label="Union Wrapped",

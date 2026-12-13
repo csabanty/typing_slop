@@ -35,6 +35,21 @@ repos:
     repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v6.0.0
   - hooks:
+      # Rewrite structural AST patterns before ruff lints and formats the result.
+      # language: python installs a prebuilt ast-grep-cli wheel from PyPI; no brew install.
+      - additional_dependencies:
+          - ast-grep-cli==0.51.3
+        # --color=never avoids OSC 11 terminal color queries that race in parallel and corrupt TTY raw mode.
+        args: [scan, --update-all, --color=never]
+        entry: ast-grep
+        id: ast-grep
+        language: python
+        name: ast-grep
+        # ast-grep is already multi-threaded internally; avoid spawning parallel processes that contend on the TTY.
+        require_serial: true
+        types: [python]
+    repo: local
+  - hooks:
       - args: [--fix]
         id: ruff
         types: [python]

@@ -42,7 +42,7 @@ def _read_failure_log(
 ) -> tuple[Path, str, int]:
     """Check the exact failure status output and remove its private log after reading it."""
     status = f"FAIL (exit {completed.returncode})"
-    expected_dir = (repository / ".agents" / ".tmp").resolve()
+    expected_dir = (repository / ".agent-tmp").resolve()
     matched = re.fullmatch(
         re.escape(status)
         + r": ("
@@ -72,7 +72,7 @@ def test_run_validation_success_deletes_log(tmp_path: Path) -> None:
     assert completed.returncode == 0
     assert completed.stdout == "PASS\n"
     assert completed.stderr == ""
-    assert list((repository / ".agents" / ".tmp").iterdir()) == []
+    assert list((repository / ".agent-tmp").iterdir()) == []
 
 
 @pytest.mark.parametrize("exit_status", [1, 2, 37, 127])
@@ -101,7 +101,9 @@ def test_run_validation_literal_arguments_and_directory(tmp_path: Path) -> None:
     repository = _build_repository(tmp_path)
     captured = repository / "captured.txt"
     fake_command = repository / "fake command.sh"
-    fake_command.write_text(f'{{ pwd -P; printf "<%s>\\n" "$@"; }} > "{captured}"\n')
+    fake_command.write_text(
+        '{ pwd -P; printf "<%s>\\n" "$@"; } > "' + str(captured) + '"\n'
+    )
     arguments = (
         "with spaces",
         "$(touch injected)",
@@ -119,7 +121,7 @@ def test_run_validation_literal_arguments_and_directory(tmp_path: Path) -> None:
     assert completed.returncode == 0
     assert completed.stdout == "PASS\n"
     assert completed.stderr == ""
-    assert list((repository / ".agents" / ".tmp").iterdir()) == []
+    assert list((repository / ".agent-tmp").iterdir()) == []
     assert captured.read_text() == str(
         (repository / "working directory").resolve()
     ) + "\n" + "".join(f"<{argument}>\n" for argument in arguments)
